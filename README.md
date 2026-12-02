@@ -126,7 +126,7 @@ log, and for an INSTANT order immediately sends a `payout` callback:
 - otherwise the remainder from the other chain. The solver gets its 100 back either way, seconds later.
 
 **4. Every fast repayment is checked again (confirm or claw back).** After each chain's safe
-delay (Base ~30 s, Unichain ~7 min, measured), a Cron10 tick sends `check()` callbacks to both
+delay (measured: Base ~57 s, Unichain ~11 min; the hub waits 90 s and 720 s, [run](docs/runs/chains-2026-12-02.json)), a Cron tick sends `check()` callbacks to both
 spokes. Each spoke reads its *current* state: does the deposit still exist? does the fill?
 - Both exist: the order is final.
 - The fill vanished (a reorg): the **user is made whole first**, from the pool, and the solver owes
@@ -218,7 +218,7 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 | Reactive → paid (Lasna reaction → `Paid` block) | 3 s | 3 s | 3 s |
 
 - **Repaid on the chain the solver asked for: 79%** of orders (the rest split across both chains, as designed).
-- **Finality:** all 19 checked on both chains by Cron ticks and confirmed final; no reorgs occurred (testnets were calm; reorg handling is proven in the tests and the eval).
+- **Finality:** all 19 checked on both chains by Cron ticks and confirmed final; no reorgs occurred (testnets were calm; reorg handling is proven in the tests and the eval). **Correction:** these 19 checks ran 480 s after the fill, which we then believed was past Unichain's safe head. A later, properly sampled measurement ([run](docs/runs/chains-2026-12-02.json)) showed Unichain Sepolia's safe head lags ~652 s (max 661 s), so those Unichain checks read state that was not yet safe. The live hub now waits 90 s (Base, [tx](https://lasna.reactscan.net/tx/0x7ddf9dcd503b313f571216ed694d05d539676ff4f8ff840a114204bb212300cc)) and 720 s (Unichain, [tx](https://lasna.reactscan.net/tx/0x31baa1224547f82d72d1896eafd00334afa65436dc3b9a1272404b5330fc4490)); later orders are checked after the safe head.
 - **Cost:** about 0.08 lREACT of reactive transactions per order, plus ~0.02 per Cron100 tick.
 - **Clock note:** each chain keeps its own clock and Lasna's runs about a second behind the L2s, so the per-leg split can read 0 or -1 s; the fill → repaid number compares two L2 clocks and is the reliable one. Deposit → fill times (median 11 s) are our single-threaded demo solver, not Float.
 - The first-ever loop is kept separately: [`2026-12-02-first-live-loop.json`](docs/runs/2026-12-02-first-live-loop.json).
