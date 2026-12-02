@@ -21,6 +21,8 @@ jobs:
         run: npx hardhat test
       - name: Test summary (feeds the README badge)
         run: npm run test:summary
+      - name: Every doc reference resolves (files, citations, pinned code lines)
+        run: node scripts/check-docs.js
       - name: docs/TESTS.md must match the suite (every test, linked to its line)
         run: |
           node scripts/test-docs.js
