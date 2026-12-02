@@ -38,7 +38,7 @@ Three kinds of source, each with an ID that the docs cite inline:
 | <a id="m6"></a>M6 | The first live loop | [`runs/2026-12-02-first-live-loop.json`](runs/2026-12-02-first-live-loop.json) |
 | <a id="m7"></a>M7 | Every testnet order and the real Across deposit it replays; every fill by the solver bot | [`runs/orders-2026-12-02.jsonl`](runs/orders-2026-12-02.jsonl), [`runs/solver-2026-12-02.jsonl`](runs/solver-2026-12-02.jsonl) |
 | <a id="m8"></a>M8 | Deployed addresses and deployment transactions | [`../deployments/testnet.json`](../deployments/testnet.json) |
-| <a id="m9"></a>M9 | Test results and coverage (contracts: 100% lines, 100% functions, 97.3% statements, 88.5% branches) | [`assets/test-summary.json`](assets/test-summary.json), [`assets/coverage-summary.json`](assets/coverage-summary.json), [TESTS.md](TESTS.md) |
+| <a id="m9"></a>M9 | Test results and coverage (contracts: 100% lines, 100% functions, 97.6% statements, 87.2% branches) | [`assets/test-summary.json`](assets/test-summary.json), [`assets/coverage-summary.json`](assets/coverage-summary.json), [TESTS.md](TESTS.md) |
 | <a id="m11"></a>M11 | Live ERC-7683 run: 7 orders resolved and filled by the generic executor, all repaid to the chosen PaymentRecipient, fill → repaid 2 s median, 3 s max | [`runs/latency-2026-12-02-erc7683.json`](runs/latency-2026-12-02-erc7683.json), [`runs/solver-7683-2026-12-02.jsonl`](runs/solver-7683-2026-12-02.jsonl) |
 | <a id="m10"></a>M10 | Cost per live order: hub balance went from 2.6 to 2.51 lREACT for one order (3 reactions), and to ~1.0 after 18 more | hub balance readings during the run, consistent with R9 at M5's 112 gwei; the hub address is in M8 |
 

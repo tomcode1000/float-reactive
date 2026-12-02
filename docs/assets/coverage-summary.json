@@ -1,13 +1,25 @@
 {
-  "generatedAt": "2026-12-02T14:33:14.970Z",
+  "generatedAt": "2026-12-02T18:51:05.980Z",
   "scope": "contracts/ (test mocks excluded)",
   "total": {
     "lines": 100,
-    "statements": 97.32,
-    "branches": 88.46,
+    "statements": 97.56,
+    "branches": 87.18,
     "functions": 100
   },
   "files": {
+    "contracts/erc7683/FloatResolver.sol": {
+      "lines": 100,
+      "statements": 100,
+      "branches": 75,
+      "functions": 100
+    },
+    "contracts/erc7683/IERC7683.sol": {
+      "lines": 100,
+      "statements": 100,
+      "branches": 100,
+      "functions": 100
+    },
     "contracts/FloatHub.sol": {
       "lines": 100,
       "statements": 96.9,
@@ -17,7 +29,7 @@
     "contracts/FloatSpoke.sol": {
       "lines": 100,
       "statements": 100,
-      "branches": 94.12,
+      "branches": 94.44,
       "functions": 100
     },
     "contracts/FloatTypes.sol": {
