@@ -29,6 +29,8 @@ class Relay {
     this.hubIface = hub.interface;
     this.callbacks = []; // every callback request seen
     this.reactCount = 0;
+    this.maxReactGas = 0n; // Reactive caps a reactive transaction at 900,000 gas
+    this.reactGas = [];
   }
 
   /** Spoke logs in a receipt, tagged with their logical chain. */
@@ -66,6 +68,8 @@ class Relay {
     const tx = await this.hub.connect(this.sysSigner).react(rec);
     const r = await tx.wait();
     this.reactCount++;
+    this.reactGas.push(r.gasUsed);
+    if (r.gasUsed > this.maxReactGas) this.maxReactGas = r.gasUsed;
     const reqs = [];
     for (const l of r.logs) {
       if (l.address.toLowerCase() !== SYSTEM.toLowerCase()) continue;
