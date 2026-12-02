@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T09:53:28.010Z",
+  "generatedAt": "2026-12-02T14:06:31.532Z",
   "source": "Across public API, /api/deposits?status=filled, saved 2026-12-02 (docs/runs/across-2026-12-02/)",
   "window": {
     "from": "2026-12-02T08:19:51.000Z",
@@ -19,8 +19,8 @@
     "p90": 12
   },
   "floatRepaySeconds": {
-    "value": 3,
-    "source": "target (not yet measured live)"
+    "value": 2,
+    "source": "live median over 19 testnet orders (docs/runs/latency-summary.json)"
   },
   "newcomer": [
     {
@@ -39,10 +39,10 @@
           "shareOfOrders": 0.345
         },
         {
-          "regime": "Float (3 s)",
-          "orders": 525,
-          "volumeUsd": 8795,
-          "shareOfOrders": 0.653
+          "regime": "Float (2 s)",
+          "orders": 535,
+          "volumeUsd": 9632,
+          "shareOfOrders": 0.665
         }
       ]
     },
@@ -62,10 +62,10 @@
           "shareOfOrders": 0.697
         },
         {
-          "regime": "Float (3 s)",
-          "orders": 741,
-          "volumeUsd": 68414,
-          "shareOfOrders": 0.922
+          "regime": "Float (2 s)",
+          "orders": 743,
+          "volumeUsd": 69247,
+          "shareOfOrders": 0.924
         }
       ]
     },
@@ -85,7 +85,7 @@
           "shareOfOrders": 0.937
         },
         {
-          "regime": "Float (3 s)",
+          "regime": "Float (2 s)",
           "orders": 790,
           "volumeUsd": 185650,
           "shareOfOrders": 0.983
