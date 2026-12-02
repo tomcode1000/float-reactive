@@ -38,6 +38,7 @@ next customer, and it never has to bridge its own inventory when flow runs both 
 - [Run it yourself](#run-it-yourself)
 - [Tests](#tests)
 - [Layout](#layout)
+- [ERC-7683](docs/ERC7683.md)
 
 ## For judges: every claim, with its evidence
 
@@ -53,7 +54,9 @@ next customer, and it never has to bridge its own inventory when flow runs both 
 | A refund can never race a fill | Spoke refuses fills after the deadline; hub refunds only after deadline + grace + an escrow check. Test `accepts a fill exactly at the deadline and refuses one a second later` |
 | Callbacks only come from the hub, through Reactive's proxy | `onlyServiceProvider` + `onlyCallbackSender` on every callback; tests `rejects a payout called directly by anyone`, `...from a reactive contract that is not the hub` |
 | Full loop live on testnet: **fill → repaid in 2 s median, 3 s p95** over 19 orders; 79% repaid on the chosen chain; all 19 confirmed final by live checks | [Live on testnet](#live-on-testnet), [per-order record with tx links](docs/runs/latency-2026-12-02.json) |
-| 81 tests, every one listed and linked to its line; contracts at 100% line, 100% function, 88% branch coverage; CI and CodeQL on every push; every `react()` proven under Reactive's 900,000-gas cap | [docs/TESTS.md](docs/TESTS.md), [test summary](docs/assets/test-summary.json), [coverage summary](docs/assets/coverage-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
+| 97 tests, every one listed and linked to its line; contracts at 100% line, 100% function, 88% branch coverage; CI and CodeQL on every push; every `react()` proven under Reactive's 900,000-gas cap | [docs/TESTS.md](docs/TESTS.md), [test summary](docs/assets/test-summary.json), [coverage summary](docs/assets/coverage-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
+
+| **Any ERC-7683 solver can fill Float orders**: `FloatResolver` returns each order as the standard's steps, variables, payments and named assumptions; a generic executor with no Float code filled 7 live orders from that output alone, each repaid to the solver's chosen address in 2 s median | [docs/ERC7683.md](docs/ERC7683.md) [[R6]](docs/REFERENCES.md#r6) [[C14]](docs/REFERENCES.md#c14) [[C15]](docs/REFERENCES.md#c15) [[M11]](docs/REFERENCES.md#m11) |
 
 Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 
@@ -81,6 +84,7 @@ Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 | Check every claim yourself | `npm test`, `npm run eval:capital`, `npm run eval:finality` | ~3 min |
 | Watch the live loop on testnet | Follow the transaction links in [Live on testnet](#live-on-testnet) | 1 min |
 | Be a solver on the live deployment | Mint fUSD from the test token, then `npm run solver` ([steps](#4-run-a-solver)) | 5 min |
+| Fill Float with a generic ERC-7683 solver | `node scripts/solver-7683.js` ([how it works](docs/ERC7683.md)) | 5 min |
 
 What `npm run demo` prints (abridged, from a real run):
 
@@ -163,19 +167,19 @@ one contract [[C6]](docs/REFERENCES.md#c6).
 
 | Risk | Who would lose | What Float does | Proof |
 |---|---|---|---|
-| The fill vanishes in a reorg after the solver was repaid | The user | Check after the safe delay; user made whole first; solver owes it back [[C10]](docs/REFERENCES.md#c10) | [finality tests: the fill vanishes after an INSTANT repayment](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/finality.test.js#L23) |
-| The deposit vanishes after a solver delivered | The solver (its stated origin risk, as in ERC-7683 [[R6]](docs/REFERENCES.md#r6)) | Ledger corrected; a repaid solver owes it back [[C10]](docs/REFERENCES.md#c10) | [the deposit vanishes (phantom escrow)](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/finality.test.js#L100) |
-| An expired order's deposit vanished | The pool | Escrow check before any refund [[C11]](docs/REFERENCES.md#c11) | [regression tests: refunds are checked too](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/finality.test.js#L142) |
-| Refund races a late fill | The pool | Fills refused after deadline [[C3]](docs/REFERENCES.md#c3); refund after deadline + grace + check [[C11]](docs/REFERENCES.md#c11); a late-delivered fill is still paid [[C7]](docs/REFERENCES.md#c7) | [deadline edge test](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/spoke.test.js#L89), [late fill test](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/hub.test.js#L324) |
-| A payout callback fails or the spoke is short | The solver (delayed only) | Payout ids are idempotent [[C4]](docs/REFERENCES.md#c4); the hub re-sends until it sees `Paid` [[C12]](docs/REFERENCES.md#c12) | [payout delivery tests](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/hub.test.js#L359) |
-| The reserve runs out | Users (delayed) | Shortfall queued, never dropped, paid as liquidity returns [[C12]](docs/REFERENCES.md#c12) | [when the reserve runs out](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/finality.test.js#L179) |
-| Someone fakes a callback | Everyone | `onlyServiceProvider` + `onlyCallbackSender(hub)` on every callback [[R8]](docs/REFERENCES.md#r8) [[C4]](docs/REFERENCES.md#c4) [[C5]](docs/REFERENCES.md#c5) | [direct call rejected](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/spoke.test.js#L106), [wrong reactive contract rejected](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/spoke.test.js#L110) |
-| Someone fakes a log | Everyone | `react()` is `onlySystem`; logs accepted only from registered spokes on their own chain [[C6]](docs/REFERENCES.md#c6) | [only the system contract](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/hub.test.js#L46), [ignores what it should not trust](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/hub.test.js#L91) |
+| The fill vanishes in a reorg after the solver was repaid | The user | Check after the safe delay; user made whole first; solver owes it back [[C10]](docs/REFERENCES.md#c10) | [finality tests: the fill vanishes after an INSTANT repayment](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/finality.test.js#L23) |
+| The deposit vanishes after a solver delivered | The solver (its stated origin risk, as in ERC-7683 [[R6]](docs/REFERENCES.md#r6)) | Ledger corrected; a repaid solver owes it back [[C10]](docs/REFERENCES.md#c10) | [the deposit vanishes (phantom escrow)](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/finality.test.js#L100) |
+| An expired order's deposit vanished | The pool | Escrow check before any refund [[C11]](docs/REFERENCES.md#c11) | [regression tests: refunds are checked too](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/finality.test.js#L142) |
+| Refund races a late fill | The pool | Fills refused after deadline [[C3]](docs/REFERENCES.md#c3); refund after deadline + grace + check [[C11]](docs/REFERENCES.md#c11); a late-delivered fill is still paid [[C7]](docs/REFERENCES.md#c7) | [deadline edge test](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/spoke.test.js#L89), [late fill test](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/hub.test.js#L324) |
+| A payout callback fails or the spoke is short | The solver (delayed only) | Payout ids are idempotent [[C4]](docs/REFERENCES.md#c4); the hub re-sends until it sees `Paid` [[C12]](docs/REFERENCES.md#c12) | [payout delivery tests](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/hub.test.js#L359) |
+| The reserve runs out | Users (delayed) | Shortfall queued, never dropped, paid as liquidity returns [[C12]](docs/REFERENCES.md#c12) | [when the reserve runs out](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/finality.test.js#L179) |
+| Someone fakes a callback | Everyone | `onlyServiceProvider` + `onlyCallbackSender(hub)` on every callback [[R8]](docs/REFERENCES.md#r8) [[C4]](docs/REFERENCES.md#c4) [[C5]](docs/REFERENCES.md#c5) | [direct call rejected](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/spoke.test.js#L106), [wrong reactive contract rejected](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/spoke.test.js#L110) |
+| Someone fakes a log | Everyone | `react()` is `onlySystem`; logs accepted only from registered spokes on their own chain [[C6]](docs/REFERENCES.md#c6) | [only the system contract](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/hub.test.js#L46), [ignores what it should not trust](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/hub.test.js#L91) |
 
 **What Float trusts:** Reactive Network to deliver logs and callbacks (the same trust every reactive
 contract makes [[R8]](docs/REFERENCES.md#r8)), and that a deposit or fill still present after its chain's safe delay [[M5]](docs/REFERENCES.md#m5) is final.
 **Limit:** a solver that walks away with an unpaid debt costs the reserve, not the user [[C10]](docs/REFERENCES.md#c10), and only up to
-the reserve's size; beyond it, users are paid late, not never [[C12]](docs/REFERENCES.md#c12) ([test](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/finality.test.js#L179)).
+the reserve's size; beyond it, users are paid late, not never [[C12]](docs/REFERENCES.md#c12) ([test](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/finality.test.js#L179)).
 
 ## What is live, and what is not
 
@@ -183,13 +187,12 @@ the reserve's size; beyond it, users are paid late, not never [[C12]](docs/REFER
 - **Real data:** the market numbers and the replayed order flow come from Across's public API [[M1]](docs/REFERENCES.md#m1) [[M7]](docs/REFERENCES.md#m7),
   saved unmodified in [`docs/runs/across-2026-12-02/`](docs/runs/across-2026-12-02/).
 - **Simulated:** reorgs (Base and Unichain testnets don't reorg on request), in tests and the local
-  demo, using `evm_snapshot`/`evm_revert` ([`fillThenReorg`](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/helpers/fixture.js#L74)). The "90-minute" comparison
+  demo, using `evm_snapshot`/`evm_revert` ([`fillThenReorg`](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/helpers/fixture.js#L74)). The "90-minute" comparison
   lane is a model of Across's published repayment cycle [[R1]](docs/REFERENCES.md#r1), not a live Across solver.
-- **Not built:** real USDC (testnets use fUSD, a mintable 6-decimal test token, [`FloatUSD.sol`](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/contracts/FloatUSD.sol)), a
-  solver auction or pricing, ERC-7683 interfaces (Float borrows one idea from it, not its API), more
-  than two chains (the hub keeps a list of chains [[C13]](docs/REFERENCES.md#c13); only two are deployed [[M8]](docs/REFERENCES.md#m8)).
+- **Not built:** real USDC (testnets use fUSD, a mintable 6-decimal test token, [`FloatUSD.sol`](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/contracts/FloatUSD.sol)), a
+  solver auction or pricing, more than two chains (the hub keeps a list of chains [[C13]](docs/REFERENCES.md#c13); only two are deployed [[M8]](docs/REFERENCES.md#m8)).
 - **Known limits:** every reactive transaction must fit Reactive's 900,000-gas cap [[R9]](docs/REFERENCES.md#r9), and the tests
-  enforce it ([gas tests](https://github.com/tomcode1000/float-reactive/blob/d747e5012b78127969166589262fdf3484376f34/test/gas.test.js#L17)). So the hub checks up to 24 orders per Cron tick, in answers
+  enforce it ([gas tests](https://github.com/tomcode1000/float-reactive/blob/8c1bc2646d44d2725c19319d37fb6c9f1ec27479/test/gas.test.js#L17)). So the hub checks up to 24 orders per Cron tick, in answers
   of 8 [[C12]](docs/REFERENCES.md#c12), and works off payment decisions with a gas budget [[C9]](docs/REFERENCES.md#c9): whatever doesn't fit waits for the
   next transaction (worst case measured: 728,865 gas, [TESTS.md](docs/TESTS.md)). Cron100 ticks about every
   2 minutes and Cron10 about every 10 seconds [[R8]](docs/REFERENCES.md#r8), so sustained checking is ~12 orders a minute on
@@ -231,6 +234,20 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 - **Clock note:** each chain keeps its own clock and Lasna's runs about a second behind the L2s, so the per-leg split can read 0 or -1 s; the fill → repaid number compares two L2 clocks and is the reliable one. Deposit → fill times (median 11 s) are our single-threaded demo solver, not Float.
 - The first-ever loop is kept separately: [`2026-12-02-first-live-loop.json`](docs/runs/2026-12-02-first-live-loop.json).
 
+**ERC-7683 upgrade** [[M8]](docs/REFERENCES.md#m8): new spokes with `fill(order, repayChain, repayTo)` and a `FloatResolver` on each chain, on the same hub
+(the first spokes are kept on record under `previous` in [`deployments/testnet.json`](deployments/testnet.json)):
+
+| Contract | Chain | Address |
+|---|---|---|
+| `FloatSpoke` v2 | Base Sepolia | [`0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319`](https://sepolia.basescan.org/address/0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319) |
+| `FloatSpoke` v2 | Unichain Sepolia | [`0x16def9e2332F8CB7d846825b998D8df9cb57b3d2`](https://sepolia.uniscan.xyz/address/0x16def9e2332F8CB7d846825b998D8df9cb57b3d2) |
+| `FloatResolver` | Base Sepolia | [`0xe44d509A07c6b7da95dB486616ecC342E5c686ca`](https://sepolia.basescan.org/address/0xe44d509A07c6b7da95dB486616ecC342E5c686ca) |
+| `FloatResolver` | Unichain Sepolia | [`0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319`](https://sepolia.uniscan.xyz/address/0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319) |
+
+7 more real Across orders were filled by the **generic ERC-7683 executor**, which only follows the resolver's output
+[[C15]](docs/REFERENCES.md#c15): all 7 repaid to the solver's chosen PaymentRecipient (a different address from the filling account),
+fill → repaid **2 s median, 3 s max** [[M11]](docs/REFERENCES.md#m11). Details and the honest split of where payment landed: [docs/ERC7683.md](docs/ERC7683.md).
+
 ## Run it yourself
 
 ### 1. Install and test (no wallet needed)
@@ -239,7 +256,7 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 git clone --recurse-submodules https://github.com/tomcode1000/float-reactive.git
 cd float-reactive
 npm install
-npm test                 # 81 tests
+npm test                 # 97 tests
 npm run coverage         # coverage report in coverage/; node scripts/coverage-summary.js saves the summary
 npm run demo             # the whole system, locally, on real Across order flow
 npm run eval:capital     # market numbers and the bankroll replay -> docs/runs/eval-capital.json
@@ -294,13 +311,14 @@ npm run latency                  # -> docs/runs/latency-<date>.json (every order
 
 ## Tests
 
-81 tests across five files, run on every push ([summary](docs/assets/test-summary.json)):
+97 tests across six files, run on every push ([summary](docs/assets/test-summary.json)):
 
 | File | Tests | What it proves |
 |---|---|---|
 | [`test/spoke.test.js`](test/spoke.test.js) | 23 | Deposits and their validation, fills, the deadline edge (fill at the deadline yes, a second later no), tampered orders, callback authentication, idempotent payouts, short balances, finality checks |
 | [`test/hub.test.js`](test/hub.test.js) | 34 | Subscriptions and access control, untrusted logs dropped, the loop in one pass, fill-before-deposit ordering, netting on the chosen chain, split payouts, SAFE mode, batched checks, automatic refunds, late fills, payout re-sends |
 | [`test/finality.test.js`](test/finality.test.js) | 15 | Real reorgs: vanished fill after instant repayment (user made whole, solver debt, reserve, debt cleared), SAFE mode, phantom deposits, refund checks (the fuzz-found bug), reserve running out |
+| [`test/erc7683.test.js`](test/erc7683.test.js) | 16 | ERC-7930 example matched byte for byte; the resolved step, variable, payment and assumptions; call data identical to a hand-written fill; a full fill by the generic executor paid to a different PaymentRecipient; refusal on unwhitelisted or failing assumptions; aborts on RevertPolicy and TimingBounds; `fill(..., repayTo)` |
 | [`test/gas.test.js`](test/gas.test.js) | 3 | Every `react()` fits Reactive's 900,000-gas cap: the busiest tick, a batch of 16 SAFE confirmations (queued decisions all still land), and a random run. The simulator enforces the real limit on every call |
 | [`test/invariants.test.js`](test/invariants.test.js) | 6 | Random traffic with reorgs: users lose nothing, every ledger equals its spoke's real balance, nothing unplaced, nothing repaid twice |
 
@@ -317,16 +335,19 @@ Omni's `requestCallbackV_1_0`.
 | `contracts/FloatHub.sol` | The reactive contract on Lasna: ledger, netting, repayments, checks, claw-back, refunds, Cron |
 | `contracts/FloatSpoke.sol` | One per chain: escrow, fills, payouts and checks (callback contract) |
 | `contracts/FloatTypes.sol` | Order format and id |
+| `contracts/erc7683/` | `FloatResolver` (ERC-7683 resolver) and the standard's interfaces |
 | `contracts/FloatUSD.sol` | Mintable 6-decimal test token |
 | `contracts/test/` | Mock system contract and callback proxy for local tests |
 | `lib/reactive-lib-omni/` | Reactive's Omni library (submodule) |
 | `scripts/deploy-testnet.js`, `fund-wallets.js`, `hub.js` | Deploy, fund, operate |
 | `scripts/solver.js`, `send-orders.js` | Open solver bot; replay of real Across flow |
+| `scripts/lib/erc7683.js`, `float-assumptions.js`, `solver-7683.js` | Generic ERC-7683 executor, Float's assumption whitelist, the live ERC-7683 solver |
+| `scripts/check-docs.js`, `pin-refs.js`, `test-docs.js`, `measure-chains.js` | Reference checker, permalink re-pinning, generated test list, chain measurements |
 | `scripts/measure-latency.js` | Full-loop latency from on-chain records |
 | `scripts/eval-capital.js`, `eval-finality.js` | The two evals |
 | `scripts/demo-local.js` | `npm run demo` |
 | `test/` | All tests and the local Reactive simulator |
 | `docs/EVAL.md`, `docs/runs/` | Eval write-up and every saved run |
-| `docs/VIDEO-SCRIPT.md`, `docs/REFERENCES.md` | Demo script, sources |
+| `docs/VIDEO-SCRIPT.md`, `docs/REFERENCES.md`, `docs/ERC7683.md`, `docs/TESTS.md` | Demo script, sources, ERC-7683 integration, every test |
 
 Not affiliated with Reactive Network, Across, Uniswap, Base or Circle. MIT licensed.
