@@ -1,0 +1,27 @@
+{
+  "name": "float-reactive",
+  "version": "0.1.0",
+  "description": "Float repays cross-chain intent solvers seconds after their fill, on the chain they choose, using a Reactive Omni contract.",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat coverage",
+    "test:summary": "node scripts/test-summary.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.1.2",
+    "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "@nomicfoundation/hardhat-network-helpers": "^1.1.2",
+    "@openzeppelin/contracts": "^5.6.1",
+    "chai": "^4.5.0",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.30.0",
+    "solidity-coverage": "^0.8.17"
+  }
+}
