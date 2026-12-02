@@ -8,6 +8,7 @@ const SYSTEM = "0x8888888888888888888888888888888888888888";
 const LEGACY_SYSTEM = "0x0000000000000000000000000000000000fffFfF";
 const CRON10_TOPIC_0 = "0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687";
 const LASNA = 5318007n;
+const REACTIVE_GAS_CAP = 900_000;
 
 async function installSystem() {
   const Mock = await ethers.getContractFactory("MockSystemContract");
@@ -65,7 +66,8 @@ class Relay {
   }
 
   async deliverRecord(rec) {
-    const tx = await this.hub.connect(this.sysSigner).react(rec);
+    // Reactive caps a reactive transaction at 900,000 gas; enforce it so tests fail where the live network would.
+    const tx = await this.hub.connect(this.sysSigner).react(rec, { gasLimit: REACTIVE_GAS_CAP });
     const r = await tx.wait();
     this.reactCount++;
     this.reactGas.push(r.gasUsed);

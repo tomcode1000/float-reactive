@@ -24,6 +24,24 @@ describe("Gas: every react() fits Reactive's 900,000 cap", function () {
     expect(f.relay.maxReactGas < REACTIVE_GAS_CAP, `max react gas ${f.relay.maxReactGas}`).to.equal(true);
   });
 
+  it("a batch of 16 SAFE-mode answers that each repay a solver stays under the cap", async () => {
+    const f = await deployFloat({ checkDelay: 30 });
+    for (let i = 0; i < 16; i++) {
+      const o = await f.open({ origin: BASE, amountIn: 5, amountOut: 4, mode: 1 });
+      await f.relay.settle(o.receipt);
+      await f.relay.settle(await f.fill(o.params, { repay: BASE }));
+    }
+    const s0 = await f.tokenA.balanceOf(f.solver.address);
+    await time.increase(31);
+    await f.relay.tick();
+    expect(f.relay.maxReactGas < REACTIVE_GAS_CAP, `max react gas ${f.relay.maxReactGas}`).to.equal(true);
+    console.log(`      worst batch: ${f.relay.maxReactGas} gas`);
+    // Decisions that did not fit wait in the queue and are paid on following transactions.
+    for (let i = 0; i < 10 && (await f.hub.decisionsPending()) > 0n; i++) await f.relay.tick();
+    expect(await f.hub.decisionsPending()).to.equal(0);
+    expect(await f.tokenA.balanceOf(f.solver.address)).to.equal(s0 + 16n * 5_000_000n);
+  });
+
   it("no react() in a random run with reorgs comes near the cap", async () => {
     const run = await runScenario({ seed: 5, steps: 50 });
     const max = run.f.relay.maxReactGas;

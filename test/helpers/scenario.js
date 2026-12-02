@@ -83,6 +83,10 @@ async function runScenario({ seed = 1, steps = 40, reorgRate = 0.15, phantomRate
     await time.increase(120);
     await f.relay.tick();
   }
+  for (let k = 0; k < 20 && ((await f.hub.decisionsPending()) > 0n || (await f.hub.queueSizes()).checksPending > 0n); k++) {
+    await time.increase(30);
+    await f.relay.tick();
+  }
   return { f, orders, reorgs, phantoms, userStart };
 }
 

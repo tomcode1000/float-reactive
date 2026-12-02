@@ -24,12 +24,18 @@ contract FloatHub is AbstractReactive {
         uint256(keccak256("Opened(bytes32,address,uint256,address,uint256,uint256,uint256,uint64,uint8)"));
     uint256 internal constant FILLED_TOPIC_0 = uint256(keccak256("Filled(bytes32,address,uint256)"));
     uint256 internal constant PAID_TOPIC_0 = uint256(keccak256("Paid(bytes32,address,uint256)"));
-    uint256 internal constant CHECKED_TOPIC_0 = uint256(keccak256("Checked(bytes32,uint8,bool)"));
+    uint256 internal constant CHECKED_TOPIC_0 = uint256(keccak256("Checked(uint8,bytes32[],bool[])"));
+    uint256 internal constant CRON100_TOPIC_0 = 0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb542f0fc1503c70;
+    uint256 internal constant CRON1000_TOPIC_0 = 0xe20b31294d84c3661ddc8f423abb9c70310d0cf172aa2714ead78029b325e3f4;
     uint256 internal constant FUNDED_TOPIC_0 = uint256(keccak256("Funded(address,uint256)"));
 
     uint64 internal constant PAYOUT_GAS = 300_000;
     uint64 internal constant CHECK_GAS = 1_000_000;
-    uint256 internal constant MAX_CHECKS_PER_TICK = 16;
+    uint256 internal constant MAX_CHECKS_PER_TICK = 24;
+    uint256 internal constant CHECK_CHUNK = 8; // ids per check callback, so each answer is a small reactive tx
+    /// @dev Reactive caps a reactive transaction at 900,000 gas. Loops that send payouts stop while at
+    /// least this much is left, which covers one more decision plus the rest of the transaction.
+    uint256 internal constant GAS_RESERVE = 300_000;
     uint256 internal constant MAX_SCAN_PER_TICK = 16;
     uint256 internal constant MAX_RESENDS_PER_TICK = 8;
 
@@ -41,6 +47,7 @@ contract FloatHub is AbstractReactive {
     uint8 internal constant FILL_SEEN = 4;
     uint8 internal constant FILL_OK = 8;
     uint8 internal constant REFUNDING = 16; // expired unfilled order: escrow check sent before refunding
+    uint8 internal constant QUEUED = 32; // its decision is waiting in decisionQueue
 
     struct Order {
         uint256 originChainId;
@@ -89,7 +96,8 @@ contract FloatHub is AbstractReactive {
     mapping(uint256 => uint64) public checkDelay; // seconds, per chain (its safe-head lag)
     uint64 public refundGrace = 120; // seconds after fillDeadline before an unfilled order is refunded
     uint64 public resendAfter = 120; // seconds before an unconfirmed payout is re-sent
-    bool public cronOn;
+    /// @notice Cron topic the hub ticks on: Cron10 (~10 s), Cron100 (~2 min), Cron1000 (~17 min), or 0 for off.
+    uint256 public cronTopic;
 
     mapping(bytes32 => Order) public orders;
     mapping(bytes32 => PendingFill) public pendingFills; // fill seen before its deposit
@@ -108,6 +116,8 @@ contract FloatHub is AbstractReactive {
     uint256 public payoutSeq;
     Owed[] public owedList; // amounts that could not be placed yet, paid oldest-first on later ticks
     uint256 public owedHead;
+    bytes32[] public decisionQueue; // orders whose check answers are in, waiting for their decision
+    uint256 public decisionHead;
 
     // Running stats for the dashboard / eval
     int256 public reserve; // funded liquidity minus losses plus recovered debt
@@ -138,6 +148,7 @@ contract FloatHub is AbstractReactive {
 
     error NotOwner();
     error UnknownSpoke();
+    error BadCronTopic();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -172,14 +183,17 @@ contract FloatHub is AbstractReactive {
         resendAfter = resendAfter_;
     }
 
-    /// @notice Cron ticks bill on every tick, so they can be switched off when idle.
-    function setCron(bool on) external onlyOwner {
-        if (on == cronOn) return;
-        cronOn = on;
-        if (on) {
-            SYSTEM.subscribe(block.chainid, LEGACY_SYSTEM_ADDR, CRON10_TOPIC_0, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
-        } else {
-            SYSTEM.unsubscribe(block.chainid, LEGACY_SYSTEM_ADDR, CRON10_TOPIC_0, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
+    /// @notice Choose the tick interval. Ticks bill on every tick, so pick the longest that fits
+    /// (checks wait for each chain's safe delay anyway) and switch off when idle (topic 0).
+    function setCron(uint256 topic) external onlyOwner {
+        if (topic != 0 && topic != CRON10_TOPIC_0 && topic != CRON100_TOPIC_0 && topic != CRON1000_TOPIC_0) revert BadCronTopic();
+        if (topic == cronTopic) return;
+        if (cronTopic != 0) {
+            SYSTEM.unsubscribe(block.chainid, LEGACY_SYSTEM_ADDR, cronTopic, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
+        }
+        cronTopic = topic;
+        if (topic != 0) {
+            SYSTEM.subscribe(block.chainid, LEGACY_SYSTEM_ADDR, topic, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
         }
     }
 
@@ -194,8 +208,8 @@ contract FloatHub is AbstractReactive {
     // ---------------------------------------------------------------- react
 
     function react(LogRecord calldata log_) external onlySystem {
-        if (log_.topic0 == CRON10_TOPIC_0) {
-            if (log_.contractAddress == LEGACY_SYSTEM_ADDR) _tick();
+        if (log_.contractAddress == LEGACY_SYSTEM_ADDR) {
+            if (cronTopic != 0 && log_.topic0 == cronTopic) _tick();
             return;
         }
         // Defence in depth: subscriptions already filter by contract, but never trust a log from an unregistered spoke.
@@ -206,6 +220,7 @@ contract FloatHub is AbstractReactive {
         else if (log_.topic0 == PAID_TOPIC_0) _onPaid(log_);
         else if (log_.topic0 == CHECKED_TOPIC_0) _onChecked(log_);
         else if (log_.topic0 == FUNDED_TOPIC_0) _onFunded(log_);
+        _drainDecisions();
     }
 
     // ---------------------------------------------------------------- handlers
@@ -288,33 +303,64 @@ contract FloatHub is AbstractReactive {
         reserve += int256(amount);
     }
 
+    /// @dev One log carries a whole batch of answers, so a batch costs one reactive transaction, not one per order.
     function _onChecked(LogRecord calldata log_) internal {
-        bytes32 id = bytes32(log_.topic1);
-        (uint8 kind, bool ok) = abi.decode(log_.data, (uint8, bool));
+        (uint8 kind, bytes32[] memory ids, bool[] memory oks) = abi.decode(log_.data, (uint8, bytes32[], bool[]));
+        if (ids.length != oks.length) return;
+        for (uint256 i = 0; i < ids.length; i++) _applyCheck(ids[i], kind, oks[i], log_.chainId);
+    }
+
+    /// @dev Records an answer. The decision it unlocks (which may send payouts) is queued, not run here,
+    /// so a big batch of answers never pushes one reactive transaction past Reactive's gas cap.
+    function _applyCheck(bytes32 id, uint8 kind, bool ok, uint256 chainId) internal {
         Order storage o = orders[id];
         if (o.status == Status.Open && o.checks & REFUNDING != 0) {
             // Expired, unfilled: refund only a deposit the origin chain still has.
-            if (kind != FloatTypes.CHECK_ESCROW || log_.chainId != o.originChainId) return;
-            if (ok) {
-                o.status = Status.Refunded;
-                emit OrderRefunded(id, o.amountIn);
-                _distribute(id, o.user, o.amountIn, o.originChainId, R_REFUND);
-            } else {
-                available[o.originChainId] -= int256(o.amountIn);
-                o.status = Status.Failed;
-                emit ReorgCaught(id, true, false, address(0), 0);
-            }
+            if (kind != FloatTypes.CHECK_ESCROW || chainId != o.originChainId || o.checks & ESCROW_SEEN != 0) return;
+            o.checks |= ESCROW_SEEN | (ok ? ESCROW_OK : 0);
+            _enqueue(id);
             return;
         }
         if (o.status != Status.Filled) return;
         if (kind == FloatTypes.CHECK_ESCROW) {
-            if (log_.chainId != o.originChainId || o.checks & ESCROW_SEEN != 0) return;
+            if (chainId != o.originChainId || o.checks & ESCROW_SEEN != 0) return;
             o.checks |= ESCROW_SEEN | (ok ? ESCROW_OK : 0);
         } else {
-            if (log_.chainId != o.destChainId || o.checks & FILL_SEEN != 0) return;
+            if (chainId != o.destChainId || o.checks & FILL_SEEN != 0) return;
             o.checks |= FILL_SEEN | (ok ? FILL_OK : 0);
         }
-        if (o.checks & (ESCROW_SEEN | FILL_SEEN) == (ESCROW_SEEN | FILL_SEEN)) _resolve(id);
+        if (o.checks & (ESCROW_SEEN | FILL_SEEN) == (ESCROW_SEEN | FILL_SEEN)) _enqueue(id);
+    }
+
+    function _enqueue(bytes32 id) internal {
+        Order storage o = orders[id];
+        if (o.checks & QUEUED != 0) return;
+        o.checks |= QUEUED;
+        decisionQueue.push(id);
+    }
+
+    /// @dev Works off queued decisions while gas allows. Runs at the end of every reactive transaction,
+    /// so spare gas from any event keeps the queue moving; whatever is left waits for the next one.
+    function _drainDecisions() internal {
+        while (decisionHead < decisionQueue.length && gasleft() > GAS_RESERVE) {
+            bytes32 id = decisionQueue[decisionHead++];
+            Order storage o = orders[id];
+            if (o.status == Status.Open && o.checks & REFUNDING != 0) _refundOrFail(id);
+            else if (o.status == Status.Filled) _resolve(id);
+        }
+    }
+
+    function _refundOrFail(bytes32 id) internal {
+        Order storage o = orders[id];
+        if (o.checks & ESCROW_OK != 0) {
+            o.status = Status.Refunded;
+            emit OrderRefunded(id, o.amountIn);
+            _distribute(id, o.user, o.amountIn, o.originChainId, R_REFUND);
+        } else {
+            available[o.originChainId] -= int256(o.amountIn);
+            o.status = Status.Failed;
+            emit ReorgCaught(id, true, false, address(0), 0);
+        }
     }
 
     /// @dev Both answers are in. Decide what really happened.
@@ -393,7 +439,7 @@ contract FloatHub is AbstractReactive {
     /// @dev Pays queued shortfalls, oldest first, as liquidity comes back.
     function _retryOwed() internal {
         uint256 steps;
-        while (owedHead < owedList.length && steps++ < MAX_RESENDS_PER_TICK) {
+        while (owedHead < owedList.length && steps++ < MAX_RESENDS_PER_TICK && gasleft() > GAS_RESERVE) {
             Owed storage w = owedList[owedHead];
             uint256 left = _payFrom(w.orderId, w.preferred, w.to, w.amount, w.reason);
             for (uint256 i = 0; i < chains.length && left > 0; i++) {
@@ -437,6 +483,7 @@ contract FloatHub is AbstractReactive {
         _sendDueChecks(); // ...which goes out in the same tick when already due
         _resendStuckPayouts();
         _retryOwed();
+        _drainDecisions();
     }
 
     function _sendDueChecks() internal {
@@ -476,13 +523,27 @@ contract FloatHub is AbstractReactive {
                 if (o.originChainId == chainId) es[ne++] = id;
                 if (o.destChainId == chainId) fs[nf++] = id;
             }
-            bytes memory payload = abi.encodeWithSignature("check(address,bytes32[],bytes32[])", address(0), es, fs);
-            SYSTEM.requestCallbackV_1_0(
-                ISystemContract.CallbackConfiguration_V_1_0({chainId: chainId, recipient: spokeOf[chainId], gasLimit: CHECK_GAS, payload: payload})
-            );
+            _sendCheckChunks(chainId, es, true);
+            _sendCheckChunks(chainId, fs, false);
             emit ChecksSent(chainId, ne, nf);
         }
         checkHead = end;
+    }
+
+    /// @dev Up to CHECK_CHUNK ids per callback: each answer comes back as its own small reactive transaction.
+    function _sendCheckChunks(uint256 chainId, bytes32[] memory ids, bool escrow) internal {
+        for (uint256 s = 0; s < ids.length; s += CHECK_CHUNK) {
+            uint256 n = ids.length - s < CHECK_CHUNK ? ids.length - s : CHECK_CHUNK;
+            bytes32[] memory part = new bytes32[](n);
+            for (uint256 i = 0; i < n; i++) part[i] = ids[s + i];
+            bytes32[] memory none = new bytes32[](0);
+            bytes memory payload = escrow
+                ? abi.encodeWithSignature("check(address,bytes32[],bytes32[])", address(0), part, none)
+                : abi.encodeWithSignature("check(address,bytes32[],bytes32[])", address(0), none, part);
+            SYSTEM.requestCallbackV_1_0(
+                ISystemContract.CallbackConfiguration_V_1_0({chainId: chainId, recipient: spokeOf[chainId], gasLimit: CHECK_GAS, payload: payload})
+            );
+        }
     }
 
     function _refundExpired() internal {
@@ -511,7 +572,7 @@ contract FloatHub is AbstractReactive {
         if (len == 0) return;
         uint256 steps = len < MAX_RESENDS_PER_TICK ? len : MAX_RESENDS_PER_TICK;
         uint256 cur = resendCursor % len;
-        for (uint256 i = 0; i < steps; i++) {
+        for (uint256 i = 0; i < steps && gasleft() > GAS_RESERVE; i++) {
             Payout storage p = payouts[payoutList[cur]];
             if (!p.done && block.timestamp > uint256(p.sentAt) + resendAfter) _sendPayout(payoutList[cur]);
             cur = (cur + 1) % len;
@@ -527,6 +588,10 @@ contract FloatHub is AbstractReactive {
 
     function queueSizes() external view returns (uint256 open, uint256 checksPending, uint256 payoutsTotal) {
         return (openList.length, checkQueue.length - checkHead, payoutList.length);
+    }
+
+    function decisionsPending() external view returns (uint256) {
+        return decisionQueue.length - decisionHead;
     }
 
     // ---------------------------------------------------------------- utils

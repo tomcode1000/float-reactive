@@ -7,7 +7,8 @@ const { LEGACY_SYSTEM, CRON10_TOPIC_0, LASNA } = require("./helpers/reactive");
 const OPENED = ethers.id("Opened(bytes32,address,uint256,address,uint256,uint256,uint256,uint64,uint8)");
 const FILLED = ethers.id("Filled(bytes32,address,uint256)");
 const PAID = ethers.id("Paid(bytes32,address,uint256)");
-const CHECKED = ethers.id("Checked(bytes32,uint8,bool)");
+const CHECKED = ethers.id("Checked(uint8,bytes32[],bool[])");
+const CRON100 = "0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb542f0fc1503c70";
 const FUNDED = ethers.id("Funded(address,uint256)");
 const S = { None: 0n, Open: 1n, Filled: 2n, Final: 3n, Refunded: 4n, Failed: 5n };
 
@@ -32,7 +33,7 @@ describe("FloatHub", function () {
       await expect(h.addSpoke(1, f.stranger.address, 1)).to.be.revertedWithCustomError(f.hub, "NotOwner");
       await expect(h.setTimers(1, 1)).to.be.revertedWithCustomError(f.hub, "NotOwner");
       await expect(h.setCheckDelay(BASE, 1)).to.be.revertedWithCustomError(f.hub, "NotOwner");
-      await expect(h.setCron(true)).to.be.revertedWithCustomError(f.hub, "NotOwner");
+      await expect(h.setCron(CRON100)).to.be.revertedWithCustomError(f.hub, "NotOwner");
       await expect(h.withdraw(f.stranger.address, 0)).to.be.revertedWithCustomError(f.hub, "NotOwner");
     });
 
@@ -47,16 +48,37 @@ describe("FloatHub", function () {
       await expect(f.hub.connect(f.stranger).react(rec)).to.be.revertedWithCustomError(f.hub, "NotAuthorized");
     });
 
-    it("setCron subscribes to Cron10 and can switch it off again", async () => {
+    it("setCron picks the tick interval: switching unsubscribes the old one, 0 switches off", async () => {
       const hub = await f.hub.getAddress();
       const here = (await ethers.provider.getNetwork()).chainId; // the hub subscribes on its own chain (Lasna in production)
-      await f.hub.setCron(true);
-      expect(await f.sys.isSubscribed(hub, here, LEGACY_SYSTEM, CRON10_TOPIC_0)).to.equal(true);
-      expect(await f.hub.cronOn()).to.equal(true);
-      await f.hub.setCron(true); // no-op
-      await f.hub.setCron(false);
+      expect(await f.sys.isSubscribed(hub, here, LEGACY_SYSTEM, CRON10_TOPIC_0)).to.equal(true); // fixture default
+      await f.hub.setCron(CRON100);
       expect(await f.sys.isSubscribed(hub, here, LEGACY_SYSTEM, CRON10_TOPIC_0)).to.equal(false);
-      expect(await f.hub.cronOn()).to.equal(false);
+      expect(await f.sys.isSubscribed(hub, here, LEGACY_SYSTEM, CRON100)).to.equal(true);
+      expect(await f.hub.cronTopic()).to.equal(BigInt(CRON100));
+      await f.hub.setCron(CRON100); // no-op
+      await f.hub.setCron(0);
+      expect(await f.sys.isSubscribed(hub, here, LEGACY_SYSTEM, CRON100)).to.equal(false);
+      expect(await f.hub.cronTopic()).to.equal(0);
+    });
+
+    it("rejects a topic that is not a Reactive cron topic", async () => {
+      await expect(f.hub.setCron(ethers.id("nope"))).to.be.revertedWithCustomError(f.hub, "BadCronTopic");
+    });
+
+    it("ignores ticks of an interval it did not choose, and all ticks when off", async () => {
+      const o = await f.open({ ttl: 60 });
+      await f.relay.settle(o.receipt);
+      await time.increase(200);
+      await f.hub.setCron(CRON100);
+      await f.relay.tick(); // a Cron10 tick: ignored now
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Open);
+      await f.hub.setCron(0);
+      await f.relay.tick();
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Open);
+      await f.hub.setCron(CRON10_TOPIC_0);
+      await f.relay.tick();
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Refunded);
     });
 
     it("owner can withdraw REACT and anyone can trigger coverDebt", async () => {

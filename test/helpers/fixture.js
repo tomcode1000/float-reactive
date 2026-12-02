@@ -1,5 +1,5 @@
 const { ethers, network } = require("hardhat");
-const { installSystem, Relay } = require("./reactive");
+const { installSystem, Relay, CRON10_TOPIC_0 } = require("./reactive");
 
 const BASE = 84532n;
 const UNI = 1301n;
@@ -19,6 +19,7 @@ async function deployFloat({ checkDelay = 30, refundGrace = 120, resendAfter = 1
   await hub.addSpoke(BASE, await spokeA.getAddress(), checkDelay);
   await hub.addSpoke(UNI, await spokeB.getAddress(), checkDelay);
   await hub.setTimers(refundGrace, resendAfter);
+  await hub.setCron(CRON10_TOPIC_0); // tests tick on Cron10 (~10 s); the live run uses Cron100
 
   for (const s of [user, solver, solver2, funder, stranger]) {
     for (const [t, sp] of [
