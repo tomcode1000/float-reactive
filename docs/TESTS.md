@@ -57,9 +57,9 @@ Every react() must fit Reactive's 900,000-gas cap; the simulator enforces it on 
 
 **Gas: every react() fits Reactive's 900,000 cap**
 
-- ✅ the busiest Cron tick (16 checks on both chains, 16 refunds scanned) stays under the cap [L13](../test/gas.test.js#L13)
-- ✅ a batch of 16 SAFE-mode answers that each repay a solver stays under the cap [L27](../test/gas.test.js#L27)
-- ✅ no react() in a random run with reorgs comes near the cap [L45](../test/gas.test.js#L45)
+- ✅ the busiest Cron tick (16 checks on both chains, 16 refunds scanned) stays under the cap [L17](../test/gas.test.js#L17)
+- ✅ a batch of 16 SAFE-mode answers that each repay a solver stays under the cap [L31](../test/gas.test.js#L31)
+- ✅ no react() in a random run with reorgs comes near the cap [L49](../test/gas.test.js#L49)
 
 ## hub.test.js
 
@@ -120,8 +120,8 @@ The reactive contract on Lasna: subscriptions, trust boundaries, the loop, netti
 
 **FloatHub payout delivery: retried until the spoke confirms**
 
-- ✅ re-sends a payout the spoke could not pay, and it lands once funds arrive [L352](../test/hub.test.js#L352)
-- ✅ does not re-send a payout that is still within resendAfter [L373](../test/hub.test.js#L373)
+- ✅ re-sends a payout the spoke could not pay, and it lands once funds arrive [L360](../test/hub.test.js#L360)
+- ✅ does not re-send a payout that is still within resendAfter [L381](../test/hub.test.js#L381)
 
 ## invariants.test.js
 
