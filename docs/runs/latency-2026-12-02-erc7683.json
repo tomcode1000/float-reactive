@@ -1,0 +1,185 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-02T18:42:10.699Z",
+    "deployment": {
+      "hub": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+      "spokeBase": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+      "spokeUnichain": "0x16def9e2332F8CB7d846825b998D8df9cb57b3d2"
+    },
+    "orders": 7,
+    "fillToRepaySeconds": {
+      "n": 7,
+      "min": 1,
+      "median": 2,
+      "p90": 3,
+      "p95": 3,
+      "max": 3,
+      "mean": 1.86
+    },
+    "fillToHubSeconds": {
+      "n": 7,
+      "min": -1,
+      "median": -1,
+      "p90": 0,
+      "p95": 0,
+      "max": 0,
+      "mean": -0.71
+    },
+    "hubToPaidSeconds": {
+      "n": 7,
+      "min": 1,
+      "median": 3,
+      "p90": 3,
+      "p95": 3,
+      "max": 3,
+      "mean": 2.57
+    },
+    "openToFillSeconds": {
+      "n": 7,
+      "min": 5,
+      "median": 13,
+      "p90": 19,
+      "p95": 19,
+      "max": 19,
+      "mean": 12.43
+    },
+    "repaidOnChosenChainShare": 0.429,
+    "note": "Block timestamps have 1-second resolution, and each chain keeps its own clock: Lasna's runs about a second behind the L2s, so the per-leg split (fillToHub, hubToPaid) carries ~1 s of skew and can read negative. fillToRepay compares the destination's and the repay chain's clocks (both L2s) and is the reliable end-to-end number. Only INSTANT orders whose every repayment payout was confirmed by a Paid event are counted."
+  },
+  "orders": [
+    {
+      "orderId": "0x1e673b72dfdbc44b3890475915a3e2c99222fd460307eb78557bd7b4f1585149",
+      "route": "unichain -> base",
+      "instant": true,
+      "openTx": "https://sepolia.uniscan.xyz/tx/0xd077c64e3a7f2a20d855d3048ef98dba522119db19e8b2398693e1a91c116d46",
+      "fillTx": "https://sepolia.basescan.org/tx/0x6f6f79b92f1e7da81543f415f4c01467f7aaa02d711fe907ffe4da372c1ed104",
+      "hubTx": "https://lasna.reactscan.net/tx/0x04d479d5ed73a762b843d49e7ecec1a7d94c15205384f7a183c8637b3c53cb40",
+      "paidTx": [
+        "https://sepolia.basescan.org/tx/0xc5700b1cb8cb5195633d7c0e303aca6326c4ef14498f09641eb9d39fba4e1c52",
+        "https://sepolia.uniscan.xyz/tx/0x1b5ac4717d246495e942100606aaa4acae14cb6019d3ca893a041feaa8e5e993"
+      ],
+      "openToFill": 13,
+      "fillToHub": -1,
+      "hubToPaid": 3,
+      "fillToRepay": 2,
+      "repaidOnChosenChain": false,
+      "repayChain": "base",
+      "paidOn": "base+unichain",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    },
+    {
+      "orderId": "0x870a0af8fb3553f65e7767478ec931a7f039da02cd62ec6aa201ed544648456a",
+      "route": "unichain -> base",
+      "instant": true,
+      "openTx": "https://sepolia.uniscan.xyz/tx/0xd2b54753bfa82f612859ecf56ad8addaf1cd5492306933580f5ef7497e93b5ef",
+      "fillTx": "https://sepolia.basescan.org/tx/0xc18f2582b2c6238e679a924fcbc713e328410d5deeb7b7f3e5cf19f0291703a4",
+      "hubTx": "https://lasna.reactscan.net/tx/0x558b317cdf64daafcb28c1fb9d5a0a4e631495f674c3ed86dabfce037b7f321f",
+      "paidTx": [
+        "https://sepolia.uniscan.xyz/tx/0x882cb4f23015c19e6eebeaa37cb8ae8c6007fadd9cac3d6459cad70e6765d937"
+      ],
+      "openToFill": 16,
+      "fillToHub": -1,
+      "hubToPaid": 2,
+      "fillToRepay": 1,
+      "repaidOnChosenChain": false,
+      "repayChain": "base",
+      "paidOn": "unichain",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    },
+    {
+      "orderId": "0xae16492c15295c61afb426c58ad603c7fa5c1ca46584a94fd54633f862482ce5",
+      "route": "unichain -> base",
+      "instant": true,
+      "openTx": "https://sepolia.uniscan.xyz/tx/0xe9b24008346f6efd2c66fe1a3ca2a175026f25a8573884441cbbadf59fccda56",
+      "fillTx": "https://sepolia.basescan.org/tx/0xbc5b8185f2cdca931f32fecda5192632eca7a70749907365d9f3ec6f72a975e4",
+      "hubTx": "https://lasna.reactscan.net/tx/0x603093479fdda4f3945d15faabbc5f748df3b4d7ad49af19f1377a6eba86cc70",
+      "paidTx": [
+        "https://sepolia.uniscan.xyz/tx/0x20832b07ba9f041ac6c25dd41fed58bcd6d583e7717169eb829727c143dedcef"
+      ],
+      "openToFill": 19,
+      "fillToHub": 0,
+      "hubToPaid": 3,
+      "fillToRepay": 3,
+      "repaidOnChosenChain": false,
+      "repayChain": "base",
+      "paidOn": "unichain",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    },
+    {
+      "orderId": "0x910178dedbad2aabcab4481039e95cfefea38bc97684af35a5bf4c998415af18",
+      "route": "base -> unichain",
+      "instant": true,
+      "openTx": "https://sepolia.basescan.org/tx/0x511141bb38c5df48b11407d91941e27e1cf4a729f4d7b78ad6ae43ad02e9d08d",
+      "fillTx": "https://sepolia.uniscan.xyz/tx/0x034d55ba77faa5f9b4b2b326d29b1d6d788848391e34c2c2e58bba83524ffa00",
+      "hubTx": "https://lasna.reactscan.net/tx/0xa96814a0e05a4da6758a0887afbe373e2b3f2e8596609820660aab1ea1c257eb",
+      "paidTx": [
+        "https://sepolia.basescan.org/tx/0x78c615fc04b1853948fa547ea2d3dacb71405a96225dff9d1dc75558e5c07ce9"
+      ],
+      "openToFill": 5,
+      "fillToHub": 0,
+      "hubToPaid": 1,
+      "fillToRepay": 1,
+      "repaidOnChosenChain": false,
+      "repayChain": "unichain",
+      "paidOn": "base",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    },
+    {
+      "orderId": "0x0dc93de7a0237613ce3ada428dfa2428eca40868080499a1cc70e5e97d7c6a4d",
+      "route": "base -> unichain",
+      "instant": true,
+      "openTx": "https://sepolia.basescan.org/tx/0x91d89b77f268b1fdc901909d5ba36bc5fe3d26137bac62e5336359643f36f378",
+      "fillTx": "https://sepolia.uniscan.xyz/tx/0x66d81efa4cb0d00898a10a66b1c87c425c02f54e7869e7f793ab68c3d7890734",
+      "hubTx": "https://lasna.reactscan.net/tx/0x756cdec817502b4ca7e0b4a9e4d734a535cdaf21fc8bbbeabff9373dacfe12c3",
+      "paidTx": [
+        "https://sepolia.uniscan.xyz/tx/0xf27ddff3374aedcf4957ca0dff07358b060792ed056def5d1d92c37f9f1ba391"
+      ],
+      "openToFill": 9,
+      "fillToHub": -1,
+      "hubToPaid": 3,
+      "fillToRepay": 2,
+      "repaidOnChosenChain": true,
+      "repayChain": "unichain",
+      "paidOn": "unichain",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    },
+    {
+      "orderId": "0xbe8e1508d93da17a90e9e63e36c366f3dff0e16d424b2f1065e02d2036f9fd90",
+      "route": "base -> unichain",
+      "instant": true,
+      "openTx": "https://sepolia.basescan.org/tx/0xf59a08d1f50c9e5997586e2a58e6c464dc7bffc22ad39ce1295803e208e822ff",
+      "fillTx": "https://sepolia.uniscan.xyz/tx/0x607e38939274bc7a07c8a84f5cc4790804c1ddbc49a8caa9beb019ce5fcad3ea",
+      "hubTx": "https://lasna.reactscan.net/tx/0xee0790788af3c6b10ad53e1d33f20703dd0ec091eb4c48dfef97ad5a38308602",
+      "paidTx": [
+        "https://sepolia.uniscan.xyz/tx/0x71c9e135ba85c80c4bdeb8bfcd2adef53060d0143bf860f4f5688f7c2c869b80"
+      ],
+      "openToFill": 11,
+      "fillToHub": -1,
+      "hubToPaid": 3,
+      "fillToRepay": 2,
+      "repaidOnChosenChain": true,
+      "repayChain": "unichain",
+      "paidOn": "unichain",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    },
+    {
+      "orderId": "0xc2af92768946f14d5db2068b957e160657bcfbfff4114626ac29370baadcc854",
+      "route": "base -> unichain",
+      "instant": true,
+      "openTx": "https://sepolia.basescan.org/tx/0xa7dbd82ccba59070240632e22100d7eda8b3dce6a51eb59b81e1d9b3b175503b",
+      "fillTx": "https://sepolia.uniscan.xyz/tx/0x8ad5434e88252a669b63c62e800613b1fce718fd2389eb0dff2ae77e35487169",
+      "hubTx": "https://lasna.reactscan.net/tx/0x3b18456b92165df04148203e815e987dfea8d409eb3947c9ce7b68b40938e3fb",
+      "paidTx": [
+        "https://sepolia.uniscan.xyz/tx/0x1a2ec63647ae58aff46f9141e3c56c1642a73286e19bfd2ccbfd3776ce167ce4"
+      ],
+      "openToFill": 14,
+      "fillToHub": -1,
+      "hubToPaid": 3,
+      "fillToRepay": 2,
+      "repaidOnChosenChain": true,
+      "repayChain": "unichain",
+      "paidOn": "unichain",
+      "paidTo": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db"
+    }
+  ]
+}
