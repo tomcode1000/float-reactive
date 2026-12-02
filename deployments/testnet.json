@@ -1,0 +1,41 @@
+{
+  "deployer": "0x5225999E7D2D90cDA6a5Cc20909309aeA6a6B9Db",
+  "hub": {
+    "address": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+    "tx": "0x66228bd8defe422a33358e59d3edba23ea918397d96d1d2555e57f5e94b74031",
+    "block": 9779311
+  },
+  "tokenBase": {
+    "address": "0x86C80E82102BA846aBd10fCc05C090920b9a734E",
+    "tx": "0xa8ed5f518e871ca935b1f1242279b38887a7de4fba791041b719b868b69e46ac",
+    "block": 66489520
+  },
+  "spokeBase": {
+    "address": "0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf",
+    "tx": "0x163848c12dd972ab0b9408f3b6888888095b563ad9d0456e04cb5381596cb52b",
+    "block": 66489527
+  },
+  "tokenUnichain": {
+    "address": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+    "tx": "0x43fe70c50774c5077d6dcf9225f377fc44ea46abd3b5490bafa0aaec8c4939c7",
+    "block": 69367348
+  },
+  "spokeUnichain": {
+    "address": "0x86C80E82102BA846aBd10fCc05C090920b9a734E",
+    "tx": "0x0d1c96397fb227e46cc8cfba8bd6e5161859c1d416cdf6f39566a413c54077a8",
+    "block": 69367350
+  },
+  "addSpokeBase": {
+    "tx": "0x5bdb13f5766caacb285eaabb53c50d34a16cdd663202ec8956fe5b139cbb9b6f",
+    "checkDelay": 60
+  },
+  "addSpokeUnichain": {
+    "tx": "0xd9af11933e96d9232b9d96d17e8b1a309fb52c3768512b15817f12e7aaf33928",
+    "checkDelay": 480
+  },
+  "timers": {
+    "tx": "0x820d355bbdc8cba577a151a46df5c4c813732823685f80dd57843257a26110e0",
+    "refundGrace": 120,
+    "resendAfter": 120
+  }
+}

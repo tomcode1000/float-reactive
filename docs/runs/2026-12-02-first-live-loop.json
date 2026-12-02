@@ -1,0 +1,69 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-02T14:04:00.075Z",
+    "deployment": {
+      "hub": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+      "spokeBase": "0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf",
+      "spokeUnichain": "0x86C80E82102BA846aBd10fCc05C090920b9a734E"
+    },
+    "orders": 1,
+    "fillToRepaySeconds": {
+      "n": 1,
+      "min": 1,
+      "median": 1,
+      "p90": 1,
+      "p95": 1,
+      "max": 1,
+      "mean": 1
+    },
+    "fillToHubSeconds": {
+      "n": 1,
+      "min": -1,
+      "median": -1,
+      "p90": -1,
+      "p95": -1,
+      "max": -1,
+      "mean": -1
+    },
+    "hubToPaidSeconds": {
+      "n": 1,
+      "min": 2,
+      "median": 2,
+      "p90": 2,
+      "p95": 2,
+      "max": 2,
+      "mean": 2
+    },
+    "openToFillSeconds": {
+      "n": 1,
+      "min": 229,
+      "median": 229,
+      "p90": 229,
+      "p95": 229,
+      "max": 229,
+      "mean": 229
+    },
+    "repaidOnChosenChainShare": 0,
+    "note": "Block timestamps have 1-second resolution, and each chain keeps its own clock: Lasna's runs about a second behind the L2s, so the per-leg split (fillToHub, hubToPaid) carries ~1 s of skew and can read negative. fillToRepay compares the destination's and the repay chain's clocks (both L2s) and is the reliable end-to-end number. Only INSTANT orders whose every repayment payout was confirmed by a Paid event are counted."
+  },
+  "orders": [
+    {
+      "orderId": "0x15e359659a3a3ab3aca8d7c00ec33297c8f1c3db735cd48936a9f15d3358dbf6",
+      "route": "base -> unichain",
+      "instant": true,
+      "openTx": "https://sepolia.basescan.org/tx/0xcffcdec2fdfcc9d1ab4ee168d54bb4b0b4f06c1c49b02879c257caa44415c04a",
+      "fillTx": "https://sepolia.uniscan.xyz/tx/0x851e1ada2cd4addb576c0dda9343e612556956c5bb13d5c71a6bd4b39faf96bf",
+      "hubTx": "https://lasna.reactscan.net/tx/0x9986408d1a4d796e03e0ca891ab48a6f3df477e2043a4b263a9fef1c970f4807",
+      "paidTx": [
+        "https://sepolia.basescan.org/tx/0xdef0a76126a1f4c7e991ad770bb1ec0acecdf2218b93ec34c6da17f07bcb72f2"
+      ],
+      "openToFill": 229,
+      "fillToHub": -1,
+      "hubToPaid": 2,
+      "fillToRepay": 1,
+      "repaidOnChosenChain": false,
+      "repayChain": "unichain",
+      "paidOn": "base"
+    }
+  ]
+}
