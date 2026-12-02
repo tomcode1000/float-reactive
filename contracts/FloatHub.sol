@@ -40,6 +40,7 @@ contract FloatHub is AbstractReactive {
     uint8 internal constant ESCROW_OK = 2;
     uint8 internal constant FILL_SEEN = 4;
     uint8 internal constant FILL_OK = 8;
+    uint8 internal constant REFUNDING = 16; // expired unfilled order: escrow check sent before refunding
 
     struct Order {
         uint256 originChainId;
@@ -49,6 +50,7 @@ contract FloatHub is AbstractReactive {
         uint256 repayChainId;
         uint256 amountIn;
         uint64 fillDeadline;
+        uint64 openedAt; // Reactive clock
         uint64 filledAt; // Reactive clock
         uint64 checkDue; // Reactive clock
         uint8 mode;
@@ -209,6 +211,7 @@ contract FloatHub is AbstractReactive {
         o.amountIn = amountIn;
         o.fillDeadline = fillDeadline;
         o.mode = mode;
+        o.openedAt = uint64(block.timestamp);
         o.status = Status.Open;
         available[log_.chainId] += int256(amountIn);
         openList.push(id);
@@ -278,6 +281,20 @@ contract FloatHub is AbstractReactive {
         bytes32 id = bytes32(log_.topic1);
         (uint8 kind, bool ok) = abi.decode(log_.data, (uint8, bool));
         Order storage o = orders[id];
+        if (o.status == Status.Open && o.checks & REFUNDING != 0) {
+            // Expired, unfilled: refund only a deposit the origin chain still has.
+            if (kind != FloatTypes.CHECK_ESCROW || log_.chainId != o.originChainId) return;
+            if (ok) {
+                o.status = Status.Refunded;
+                emit OrderRefunded(id, o.amountIn);
+                _distribute(id, o.user, o.amountIn, o.originChainId, R_REFUND);
+            } else {
+                available[o.originChainId] -= int256(o.amountIn);
+                o.status = Status.Failed;
+                emit ReorgCaught(id, true, false, address(0), 0);
+            }
+            return;
+        }
         if (o.status != Status.Filled) return;
         if (kind == FloatTypes.CHECK_ESCROW) {
             if (log_.chainId != o.originChainId || o.checks & ESCROW_SEEN != 0) return;
@@ -382,8 +399,8 @@ contract FloatHub is AbstractReactive {
     // ---------------------------------------------------------------- cron
 
     function _tick() internal {
-        _sendDueChecks();
-        _refundExpired();
+        _refundExpired(); // queues an escrow check for each expired order...
+        _sendDueChecks(); // ...which goes out in the same tick when already due
         _resendStuckPayouts();
     }
 
@@ -401,6 +418,10 @@ contract FloatHub is AbstractReactive {
             uint256 nf;
             for (uint256 i = checkHead; i < end; i++) {
                 Order storage o = orders[checkQueue[i]];
+                if (_refundCheck(o)) {
+                    if (o.originChainId == chainId) ne++;
+                    continue;
+                }
                 if (o.status != Status.Filled) continue;
                 if (o.originChainId == chainId) ne++;
                 if (o.destChainId == chainId) nf++;
@@ -412,6 +433,10 @@ contract FloatHub is AbstractReactive {
             for (uint256 i = checkHead; i < end; i++) {
                 bytes32 id = checkQueue[i];
                 Order storage o = orders[id];
+                if (_refundCheck(o)) {
+                    if (o.originChainId == chainId) es[ne++] = id;
+                    continue;
+                }
                 if (o.status != Status.Filled) continue;
                 if (o.originChainId == chainId) es[ne++] = id;
                 if (o.destChainId == chainId) fs[nf++] = id;
@@ -433,10 +458,13 @@ contract FloatHub is AbstractReactive {
         for (uint256 i = 0; i < steps; i++) {
             bytes32 id = openList[cur];
             Order storage o = orders[id];
-            if (o.status == Status.Open && block.timestamp > uint256(o.fillDeadline) + refundGrace) {
-                o.status = Status.Refunded;
-                emit OrderRefunded(id, o.amountIn);
-                _distribute(id, o.user, o.amountIn, o.originChainId, R_REFUND);
+            if (o.status == Status.Open && o.checks & REFUNDING == 0 && block.timestamp > uint256(o.fillDeadline) + refundGrace) {
+                // Never refund on the deposit log alone: if a reorg removed the deposit, a refund
+                // would pay out money that was never there. Check the origin chain first.
+                o.checks |= REFUNDING;
+                uint256 safeAt = uint256(o.openedAt) + checkDelay[o.originChainId];
+                o.checkDue = uint64(safeAt > block.timestamp ? safeAt : block.timestamp);
+                checkQueue.push(id);
             }
             cur = (cur + 1) % len;
         }
@@ -467,6 +495,10 @@ contract FloatHub is AbstractReactive {
     }
 
     // ---------------------------------------------------------------- utils
+
+    function _refundCheck(Order storage o) internal view returns (bool) {
+        return o.status == Status.Open && o.checks & REFUNDING != 0;
+    }
 
     function _validRepayChain(uint256 wanted, uint256 fallback_) internal view returns (uint256) {
         return spokeOf[wanted] != address(0) ? wanted : fallback_;

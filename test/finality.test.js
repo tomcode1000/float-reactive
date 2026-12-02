@@ -139,6 +139,43 @@ describe("Finality: confirm or claw back", function () {
     });
   });
 
+  describe("refunds are checked too (regression: found by the invariant fuzz test)", () => {
+    it("an expired order whose deposit vanished is NOT refunded; the ledger is corrected instead", async () => {
+      const o = await f.openThenReorg({ amountIn: 100, amountOut: 99, ttl: 60 });
+      await f.relay.drain(o.items);
+      const u0 = await f.tokenA.balanceOf(f.user.address);
+      await time.increase(60 + 121);
+      await f.relay.tick();
+      expect(await f.tokenA.balanceOf(f.user.address)).to.equal(u0); // no free money
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Failed);
+      expect(await f.hub.available(BASE)).to.equal(USD(500));
+      expect(await f.hub.reserve()).to.equal(USD(1000));
+    });
+
+    it("an expired order with a real deposit is refunded after its escrow check", async () => {
+      const o = await f.open({ amountIn: 100, amountOut: 99, ttl: 60 });
+      await f.relay.settle(o.receipt);
+      const u0 = await f.tokenA.balanceOf(f.user.address);
+      await time.increase(60 + 121);
+      const reqs = await f.relay.tick();
+      expect(reqs.length).to.equal(1); // one escrow check, to Base only
+      expect(await f.tokenA.balanceOf(f.user.address)).to.equal(u0 + USD(100));
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Refunded);
+    });
+
+    it("the refund check waits until the deposit is past its chain's safe delay", async () => {
+      await f.hub.setCheckDelay(BASE, 1000);
+      const o = await f.open({ amountIn: 100, amountOut: 99, ttl: 60 });
+      await f.relay.settle(o.receipt);
+      await time.increase(60 + 121);
+      expect((await f.relay.tick()).length).to.equal(0);
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Open);
+      await time.increase(1000);
+      await f.relay.tick();
+      expect((await f.hub.orders(o.id)).status).to.equal(S.Refunded);
+    });
+  });
+
   describe("check plumbing", () => {
     it("a check answer from the wrong chain is ignored", async () => {
       const o = await f.open({ mode: 1 });
