@@ -7,7 +7,7 @@
 // real spacing between orders is kept, sped up by --speed. Each testnet order records the Across
 // deposit tx it copies, so anyone can check the flow is real.
 //
-// Usage: node scripts/send-orders.js [--scale 100] [--speed 10] [--limit 300] [--ttl 300] [--mode 0]
+// Usage: node scripts/send-orders.js [--scale 100] [--speed 10] [--limit 300] [--skip 0] [--ttl 300] [--mode 0]
 const fs = require("fs");
 const path = require("path");
 const { CHAINS, ROOT, wallet, contract, loadDeployments, ethers } = require("./lib/chains");
@@ -19,6 +19,7 @@ const arg = (n, d) => {
 const SCALE = Number(arg("--scale", "100"));
 const SPEED = Number(arg("--speed", "10"));
 const LIMIT = Number(arg("--limit", "300"));
+const SKIP = Number(arg("--skip", "0")); // orders already replayed in an earlier run
 const TTL = Number(arg("--ttl", "300"));
 const MODE = Number(arg("--mode", "0"));
 const LOG = path.join(ROOT, "docs", "runs", `orders-${new Date().toISOString().slice(0, 10)}.jsonl`);
@@ -47,7 +48,7 @@ function loadFlow() {
       return { t: Date.parse(r.depositBlockTimestamp) / 1000, fromBase: r.originChainId === 8453, usd: inUsd, feeRatio, acrossDepositTx: r.depositTxHash, acrossOrigin: r.originChainId, acrossDest: r.destinationChainId };
     })
     .sort((a, b) => a.t - b.t)
-    .slice(0, LIMIT);
+    .slice(SKIP, SKIP + LIMIT);
 }
 
 async function main() {
