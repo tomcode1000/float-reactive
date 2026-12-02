@@ -12,9 +12,14 @@
 //
 // Usage: node scripts/measure-latency.js
 // Writes docs/runs/latency-<date>.json (every order, with tx links) and docs/runs/latency-summary.json.
+// --tag <name> writes latency-<date>-<name>.json and latency-summary-<name>.json instead, so separate runs
+// never overwrite each other's evidence.
 const fs = require("fs");
 const path = require("path");
 const { CHAINS, ROOT, provider, contract, loadDeployments } = require("./lib/chains");
+
+const tagIdx = process.argv.indexOf("--tag");
+const TAG = tagIdx > 0 ? process.argv[tagIdx + 1] : null;
 
 async function logs(c, filter, fromBlock, step) {
   const head = await c.runner.provider.getBlockNumber();
@@ -93,6 +98,7 @@ async function main() {
       repaidOnChosenChain: elsewhere === 0n,
       repayChain: keyOf[h.args.repayChainId], // where the solver asked to be repaid
       paidOn: [...new Set(done.map((x) => x.paid.k))].join("+"), // where it actually was
+      paidTo: [...new Set(done.map((x) => x.p.args.to))].join("+"), // who was paid
     });
   }
   const instant = rows.filter((r) => r.instant);
@@ -108,8 +114,9 @@ async function main() {
     note: "Block timestamps have 1-second resolution, and each chain keeps its own clock: Lasna's runs about a second behind the L2s, so the per-leg split (fillToHub, hubToPaid) carries ~1 s of skew and can read negative. fillToRepay compares the destination's and the repay chain's clocks (both L2s) and is the reliable end-to-end number. Only INSTANT orders whose every repayment payout was confirmed by a Paid event are counted.",
   };
   const date = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(path.join(ROOT, "docs", "runs", `latency-${date}.json`), JSON.stringify({ summary, orders: rows }, null, 2) + "\n");
-  fs.writeFileSync(path.join(ROOT, "docs", "runs", "latency-summary.json"), JSON.stringify(summary, null, 2) + "\n");
+  const sfx = TAG ? `-${TAG}` : "";
+  fs.writeFileSync(path.join(ROOT, "docs", "runs", `latency-${date}${sfx}.json`), JSON.stringify({ summary, orders: rows }, null, 2) + "\n");
+  fs.writeFileSync(path.join(ROOT, "docs", "runs", `latency-summary${sfx}.json`), JSON.stringify(summary, null, 2) + "\n");
   console.log(JSON.stringify(summary, null, 2));
 }
 
