@@ -17,7 +17,9 @@
     "solver": "node scripts/solver.js",
     "send-orders": "node scripts/send-orders.js",
     "latency": "node scripts/measure-latency.js",
-    "hub": "node scripts/hub.js"
+    "hub": "node scripts/hub.js",
+    "site:data": "node scripts/build-site-data.js",
+    "site:serve": "node scripts/build-site-data.js && python -m http.server 5188 --bind 127.0.0.1 --directory web"
   },
   "keywords": [],
   "author": "",
