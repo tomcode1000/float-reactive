@@ -27,8 +27,20 @@ async function mintTo(token, to, usd) {
 }
 
 async function main() {
+  if (Number(REACT_ETH) > 0) {
+    // lREACT first: the hub deploy on Lasna needs it, so this step works before anything is deployed.
+    const dep = wallet("DEPLOYER_KEY", "base");
+    const faucet = new ethers.Contract(LASNA_FAUCET_ON_BASE, ["function request(address) payable"], dep);
+    const r = await (await faucet.request(dep.address, { value: ethers.parseEther(REACT_ETH) })).wait();
+    console.log(`Requested lREACT for ${REACT_ETH} Base Sepolia ETH: ${CHAINS.base.txUrl(r.hash)}`);
+    console.log("It arrives on Lasna for the same address within a minute or so.");
+  }
+
   const d = loadDeployments();
-  if (!d.spokeBase || !d.spokeUnichain) throw new Error("Deploy first: node scripts/deploy-testnet.js");
+  if (!d.spokeBase || !d.spokeUnichain) {
+    if (Number(REACT_ETH) > 0) return;
+    throw new Error("Deploy first: node scripts/deploy-testnet.js");
+  }
 
   for (const [key, spokeKey, tokenKey] of [["base", "spokeBase", "tokenBase"], ["unichain", "spokeUnichain", "tokenUnichain"]]) {
     const dep = wallet("DEPLOYER_KEY", key);
@@ -51,14 +63,6 @@ async function main() {
       await (await t.approve(d[spokeKey].address, ethers.MaxUint256)).wait();
     }
     console.log("  approvals set");
-  }
-
-  if (Number(REACT_ETH) > 0) {
-    const dep = wallet("DEPLOYER_KEY", "base");
-    const faucet = new ethers.Contract(LASNA_FAUCET_ON_BASE, ["function request(address) payable"], dep);
-    const r = await (await faucet.request(dep.address, { value: ethers.parseEther(REACT_ETH) })).wait();
-    console.log(`\nRequested lREACT for ${REACT_ETH} Base Sepolia ETH: ${CHAINS.base.txUrl(r.hash)}`);
-    console.log("When it arrives on Lasna, top up the hub with: node scripts/hub.js fund <amount>");
   }
 }
 

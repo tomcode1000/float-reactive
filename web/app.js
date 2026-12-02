@@ -153,7 +153,7 @@
     $("#latency-rows").innerHTML = latencyRows
       .map((r) => {
         const paid = (r.paidTx || []).map((u, i) => `<a href="${u}" target="_blank" rel="noopener">paid${r.paidTx.length > 1 ? i + 1 : ""}</a>`).join("");
-        return `<tr><td class="mono">${r.orderId.slice(0, 10)}…</td><td>${r.route}</td><td class="mono">${r.fillToHub} s</td><td class="mono">${r.hubToPaid} s</td><td class="mono"><strong>${r.fillToRepay} s</strong></td><td>${r.repayChain}${r.repaidOnChosenChain ? "" : " (split)"}</td><td class="txs"><a href="${r.fillTx}" target="_blank" rel="noopener">fill</a><a href="${r.hubTx}" target="_blank" rel="noopener">react</a>${paid}</td></tr>`;
+        return `<tr><td class="mono">${r.orderId.slice(0, 10)}…</td><td>${r.route}</td><td class="mono">${r.fillToHub} s</td><td class="mono">${r.hubToPaid} s</td><td class="mono"><strong>${r.fillToRepay} s</strong></td><td>${r.paidOn || r.repayChain}${r.repaidOnChosenChain ? " ✓ chosen" : ` (asked ${r.repayChain})`}</td><td class="txs"><a href="${r.fillTx}" target="_blank" rel="noopener">fill</a><a href="${r.hubTx}" target="_blank" rel="noopener">react</a>${paid}</td></tr>`;
       })
       .join("");
   }

@@ -37,10 +37,13 @@ async function main() {
   async function scan(originId) {
     const s = sides[originId];
     const head = await s.w.provider.getBlockNumber();
-    if (head < s.from) return;
-    const to = Math.min(head, s.from + 2000);
-    const logs = await s.spoke.queryFilter(s.spoke.filters.Opened(), s.from, to);
-    s.from = to + 1;
+    const logs = [];
+    // Walk forward in chunks the public RPC accepts (100 blocks on Base Sepolia) until caught up.
+    while (s.from <= head) {
+      const to = Math.min(head, s.from + CHAINS[s.key].logRange - 1);
+      logs.push(...(await s.spoke.queryFilter(s.spoke.filters.Opened(), s.from, to)));
+      s.from = to + 1;
+    }
     for (const l of logs) {
       const id = l.args.orderId;
       if (seen.has(id)) continue;

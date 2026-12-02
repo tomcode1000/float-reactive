@@ -18,6 +18,7 @@ const CHAINS = {
     rpc: process.env.LASNA_RPC || "https://lasna-rpc.rnk.dev/",
     explorer: "https://lasna.reactscan.net",
     txUrl: (h) => `https://lasna.reactscan.net/tx/${h}`,
+    logRange: 5000, // max blocks per eth_getLogs the public RPC accepts (probed 2026-12-02)
   },
   base: {
     name: "Base Sepolia",
@@ -26,6 +27,7 @@ const CHAINS = {
     callbackProxy: "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
     explorer: "https://sepolia.basescan.org",
     txUrl: (h) => `https://sepolia.basescan.org/tx/${h}`,
+    logRange: 100, // 200 ms blocks; the public RPC returns 413 above a few hundred blocks
     // Safe-head lag measured 2026-12-02 was ~30 s; checks wait a margin above it.
     checkDelay: Number(process.env.BASE_CHECK_DELAY || 60),
   },
@@ -36,6 +38,7 @@ const CHAINS = {
     callbackProxy: "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
     explorer: "https://sepolia.uniscan.xyz",
     txUrl: (h) => `https://sepolia.uniscan.xyz/tx/${h}`,
+    logRange: 1000, // the public RPC returns 400 at 5,000
     // Safe-head lag measured 2026-12-02 was ~7 min.
     checkDelay: Number(process.env.UNICHAIN_CHECK_DELAY || 480),
   },
