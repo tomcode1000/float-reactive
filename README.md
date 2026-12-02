@@ -182,8 +182,11 @@ the reserve's size; beyond it, users are paid late, not never.
   published repayment cycle, not a live Across solver.
 - **Not built:** real USDC (testnets use fUSD, a mintable 6-decimal test token), a solver auction or
   pricing, more than two chains (the hub supports more; only two are deployed).
-- **Known limits:** the hub sends up to 16 checks per Cron tick (~10 s), so about 1.6 orders/second
-  of sustained check throughput; amounts above that queue and are checked on later ticks.
+- **Known limits:** every reactive transaction must fit Reactive's 900,000-gas cap, and the tests
+  enforce it. So the hub checks up to 24 orders per Cron tick, in answers of 8, and works off payment
+  decisions with a gas budget: whatever doesn't fit waits for the next transaction (worst case
+  measured: 728,865 gas). On Cron100 (~2 min, used on testnet to save lREACT) that is ~12 orders a
+  minute of sustained checking; Cron10 gives ~2.4 a second. Repayment itself never waits for a tick.
 
 ### Live on testnet
 
@@ -224,7 +227,7 @@ npm run compile
 node scripts/fund-wallets.js --react-eth 0.1 --solver-usd 0 --user-usd 0   # swaps 0.1 Base Sepolia ETH for 10 lREACT via Reactive's faucet
 npm run deploy:testnet           # hub on Lasna, token + spoke on each chain, addSpoke x2 (resumable)
 node scripts/fund-wallets.js     # gas, fUSD and approvals for the solver and user wallets
-node scripts/hub.js cron on      # start Cron10 ticks (they bill every tick; turn off when idle)
+node scripts/hub.js cron 100     # tick every ~2 min (ticks bill every time; `cron off` when idle)
 node scripts/hub.js status       # ledger, queues, balances
 ```
 

@@ -72,7 +72,7 @@ async function main() {
   console.log(`  FloatSpoke (Base Sepolia)   ${spokeBase.address}  ${CHAINS.base.explorer}/address/${spokeBase.address}`);
   console.log(`  FloatSpoke (Unichain Sep.)  ${spokeUni.address}  ${CHAINS.unichain.explorer}/address/${spokeUni.address}`);
   console.log(`  fUSD Base ${tokenBase.address} / Unichain ${tokenUni.address}`);
-  console.log("\nNext: node scripts/cron.js on   (start Cron10 ticks), then node scripts/solver.js and node scripts/send-orders.js");
+  console.log("\nNext: node scripts/hub.js cron 100   (tick every ~2 min), then node scripts/solver.js and node scripts/send-orders.js");
 }
 
 main().catch((e) => {

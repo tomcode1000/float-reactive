@@ -83,7 +83,7 @@ async function main() {
     await f.relay.tick(); // each tick checks up to 16 orders
     await time.increase(10);
     ticks++;
-  } while ((await f.hub.queueSizes()).checksPending > 0n && ticks < 50);
+  } while (((await f.hub.queueSizes()).checksPending > 0n || (await f.hub.decisionsPending()) > 0n) && ticks < 50);
   console.log(`  ${ticks} Cron ticks`);
   const caught = await f.hub.queryFilter(f.hub.filters.ReorgCaught());
   const final = await f.hub.queryFilter(f.hub.filters.OrderFinal());
