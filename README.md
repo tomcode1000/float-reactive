@@ -246,7 +246,7 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 
 7 more real Across orders were filled by the **generic ERC-7683 executor**, which only follows the resolver's output
 [[C15]](docs/REFERENCES.md#c15): all 7 repaid to the solver's chosen PaymentRecipient (a different address from the filling account),
-fill → repaid **2 s median, 3 s max** [[M11]](docs/REFERENCES.md#m11). Details and the honest split of where payment landed: [docs/ERC7683.md](docs/ERC7683.md).
+fill → repaid **2 s median, 3 s max**, and all 7 confirmed final by checks sent after the measured safe delay [[M11]](docs/REFERENCES.md#m11) [[M5]](docs/REFERENCES.md#m5). Details and the honest split of where payment landed: [docs/ERC7683.md](docs/ERC7683.md).
 
 ## Run it yourself
 
