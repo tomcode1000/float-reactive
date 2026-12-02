@@ -2,7 +2,10 @@
 // contract would, executes the callbacks the hub requests through a mock callback proxy, and fires
 // Cron ticks on demand. Modelled on Reactive-Network/reactive-test-lib, updated for Omni
 // (system contract at 0x8888..., requestCallbackV_1_0, CallbackRequest event).
-const { ethers, network } = require("hardhat");
+const hre = require("hardhat");
+const { ethers, network } = hre;
+// Coverage instrumentation inflates gas, so the real cap is only enforced on normal test runs.
+const COVERAGE = hre.__SOLIDITY_COVERAGE_RUNNING === true;
 
 const SYSTEM = "0x8888888888888888888888888888888888888888";
 const LEGACY_SYSTEM = "0x0000000000000000000000000000000000fffFfF";
@@ -67,7 +70,7 @@ class Relay {
 
   async deliverRecord(rec) {
     // Reactive caps a reactive transaction at 900,000 gas; enforce it so tests fail where the live network would.
-    const tx = await this.hub.connect(this.sysSigner).react(rec, { gasLimit: REACTIVE_GAS_CAP });
+    const tx = await this.hub.connect(this.sysSigner).react(rec, { gasLimit: COVERAGE ? 30_000_000 : REACTIVE_GAS_CAP });
     const r = await tx.wait();
     this.reactCount++;
     this.reactGas.push(r.gasUsed);
@@ -153,4 +156,4 @@ class Relay {
   }
 }
 
-module.exports = { installSystem, Relay, SYSTEM, LEGACY_SYSTEM, CRON10_TOPIC_0, LASNA };
+module.exports = { COVERAGE, installSystem, Relay, SYSTEM, LEGACY_SYSTEM, CRON10_TOPIC_0, LASNA };

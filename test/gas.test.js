@@ -2,6 +2,7 @@ const { expect } = require("chai");
 const { time } = require("@nomicfoundation/hardhat-network-helpers");
 const { deployFloat, BASE, UNI } = require("./helpers/fixture");
 const { runScenario } = require("./helpers/scenario");
+const { COVERAGE } = require("./helpers/reactive");
 
 // Reactive Network caps a reactive transaction at 900,000 gas (docs: Economy > Gas limits).
 // A react() over the cap would never run on the live network, so every path must stay under it.
@@ -9,6 +10,9 @@ const REACTIVE_GAS_CAP = 900_000n;
 
 describe("Gas: every react() fits Reactive's 900,000 cap", function () {
   this.timeout(300000);
+  before(function () {
+    if (COVERAGE) this.skip(); // instrumented bytecode uses more gas; the cap is checked on normal runs
+  });
 
   it("the busiest Cron tick (16 checks on both chains, 16 refunds scanned) stays under the cap", async () => {
     const f = await deployFloat({ checkDelay: 30 });

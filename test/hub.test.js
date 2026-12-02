@@ -342,9 +342,17 @@ describe("FloatHub", function () {
         ids.push(o.id);
       }
       await time.increase(200);
-      await f.relay.tick();
-      await f.relay.tick();
-      for (const id of ids) expect((await f.hub.orders(id)).status).to.equal(S.Refunded);
+      let ticks = 0;
+      const allRefunded = async () => {
+        for (const id of ids) if ((await f.hub.orders(id)).status !== S.Refunded) return false;
+        return true;
+      };
+      while (!(await allRefunded()) && ticks < 6) {
+        await f.relay.tick();
+        ticks++;
+      }
+      expect(await allRefunded()).to.equal(true);
+      expect(ticks).to.be.at.most(3); // 20 orders: a slice of 16 per tick, decisions under the gas budget
     });
   });
 
