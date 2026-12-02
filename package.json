@@ -9,7 +9,15 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "coverage": "hardhat coverage",
-    "test:summary": "node scripts/test-summary.js"
+    "test:summary": "node scripts/test-summary.js",
+    "demo": "hardhat run scripts/demo-local.js",
+    "eval:capital": "node scripts/eval-capital.js",
+    "eval:finality": "hardhat run scripts/eval-finality.js",
+    "deploy:testnet": "node scripts/deploy-testnet.js",
+    "solver": "node scripts/solver.js",
+    "send-orders": "node scripts/send-orders.js",
+    "latency": "node scripts/measure-latency.js",
+    "hub": "node scripts/hub.js"
   },
   "keywords": [],
   "author": "",
