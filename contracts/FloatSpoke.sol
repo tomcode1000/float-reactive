@@ -51,6 +51,7 @@ contract FloatSpoke is AbstractCallback {
     error WrongChain();
     error AlreadyFilled();
     error ChainIdMismatch();
+    error BadPayee();
 
     constructor(IPayable callbackProxy_, address hub_, IERC20 token_, uint256 selfChainId_)
         payable
@@ -97,17 +98,29 @@ contract FloatSpoke is AbstractCallback {
 
     // -------------------------------------------------------------- solvers
 
-    /// @notice Deliver `p.amountOut` to the recipient from the solver's own balance.
+    /// @notice Deliver `p.amountOut` to the recipient from the solver's own balance; the caller is repaid.
     /// @param repayChainId Chain the solver wants to be repaid on (usually this one, where it just spent).
     function fill(FloatTypes.OrderParams calldata p, uint256 repayChainId) external returns (bytes32 id) {
+        return _fill(p, repayChainId, msg.sender);
+    }
+
+    /// @notice Same, but repayment goes to `repayTo`. This is the call an ERC-7683 resolver hands to
+    /// solvers: the solver's PaymentRecipient variable is passed here, so payment reaches the account
+    /// the solver chose, as the standard requires. `repayTo` also carries any claw-back debt.
+    function fill(FloatTypes.OrderParams calldata p, uint256 repayChainId, address repayTo) external returns (bytes32 id) {
+        if (repayTo == address(0)) revert BadPayee();
+        return _fill(p, repayChainId, repayTo);
+    }
+
+    function _fill(FloatTypes.OrderParams calldata p, uint256 repayChainId, address payee) internal returns (bytes32 id) {
         if (p.destChainId != selfChainId) revert WrongChain();
         // Fills after the deadline are refused, so a refund (which only opens after deadline + grace) can never race a fill.
         if (block.timestamp > p.fillDeadline) revert DeadlinePassed();
         id = FloatTypes.orderId(p);
         if (filledBy[id] != address(0)) revert AlreadyFilled();
-        filledBy[id] = msg.sender;
+        filledBy[id] = payee;
         token.safeTransferFrom(msg.sender, p.recipient, p.amountOut);
-        emit Filled(id, msg.sender, repayChainId);
+        emit Filled(id, payee, repayChainId);
     }
 
     /// @notice Add liquidity / reserve. The hub counts it as available on this chain.
