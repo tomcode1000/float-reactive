@@ -21,6 +21,10 @@ jobs:
         run: npx hardhat test
       - name: Test summary (feeds the README badge)
         run: npm run test:summary
+      - name: docs/TESTS.md must match the suite (every test, linked to its line)
+        run: |
+          node scripts/test-docs.js
+          git diff --exit-code docs/TESTS.md
       - name: Coverage
         run: npx hardhat coverage
       - uses: actions/upload-artifact@v4
