@@ -60,8 +60,13 @@ function wallet(envKey, chainKey) {
 }
 
 function artifact(name) {
-  const p = path.join(ROOT, "artifacts", "contracts", `${name}.sol`, `${name}.json`);
-  if (!fs.existsSync(p)) throw new Error(`Missing artifact ${name}: run npx hardhat compile`);
+  const base = path.join(ROOT, "artifacts", "contracts");
+  const candidates = [path.join(base, `${name}.sol`, `${name}.json`)];
+  if (fs.existsSync(base)) {
+    for (const sub of fs.readdirSync(base)) candidates.push(path.join(base, sub, `${name}.sol`, `${name}.json`));
+  }
+  const p = candidates.find((c) => fs.existsSync(c));
+  if (!p) throw new Error(`Missing artifact ${name}: run npx hardhat compile`);
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
 
