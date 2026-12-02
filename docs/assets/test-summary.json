@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-02T14:15:11.054Z",
-  "tests": 81,
-  "passing": 81,
+  "generatedAt": "2026-12-02T18:45:03.020Z",
+  "tests": 97,
+  "passing": 97,
   "failing": 0,
   "pending": 0,
-  "durationMs": 13927,
+  "durationMs": 24456,
   "byFile": {
+    "erc7683.test.js": 16,
     "finality.test.js": 15,
     "gas.test.js": 3,
     "hub.test.js": 34,
