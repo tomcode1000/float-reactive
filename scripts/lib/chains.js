@@ -28,8 +28,8 @@ const CHAINS = {
     explorer: "https://sepolia.basescan.org",
     txUrl: (h) => `https://sepolia.basescan.org/tx/${h}`,
     logRange: 100, // 200 ms blocks; the public RPC returns 413 above a few hundred blocks
-    // Safe-head lag measured 2026-12-02 was ~30 s; checks wait a margin above it.
-    checkDelay: Number(process.env.BASE_CHECK_DELAY || 60),
+    // Safe-head lag measured 2026-12-02: median 57 s, max 65 s (docs/runs/chains-2026-12-02.json).
+    checkDelay: Number(process.env.BASE_CHECK_DELAY || 90),
   },
   unichain: {
     name: "Unichain Sepolia",
@@ -39,8 +39,8 @@ const CHAINS = {
     explorer: "https://sepolia.uniscan.xyz",
     txUrl: (h) => `https://sepolia.uniscan.xyz/tx/${h}`,
     logRange: 1000, // the public RPC returns 400 at 5,000
-    // Safe-head lag measured 2026-12-02 was ~7 min.
-    checkDelay: Number(process.env.UNICHAIN_CHECK_DELAY || 480),
+    // Safe-head lag measured 2026-12-02: median 652 s, max 661 s (docs/runs/chains-2026-12-02.json).
+    checkDelay: Number(process.env.UNICHAIN_CHECK_DELAY || 720),
   },
 };
 

@@ -27,9 +27,10 @@ async function main() {
     const r = await (await signer.sendTransaction({ to: d.hub.address, value: ethers.parseEther(a) })).wait();
     console.log(`funded hub with ${a} lREACT: ${CHAINS.lasna.txUrl(r.hash)}`);
   } else if (cmd === "delays") {
-    await (await hub.setCheckDelay(CHAINS.base.chainId, Number(a))).wait();
-    await (await hub.setCheckDelay(CHAINS.unichain.chainId, Number(b))).wait();
-    console.log(`check delays: Base ${a}s, Unichain ${b}s`);
+    const r1 = await (await hub.setCheckDelay(CHAINS.base.chainId, Number(a))).wait();
+    const r2 = await (await hub.setCheckDelay(CHAINS.unichain.chainId, Number(b))).wait();
+    console.log(`check delays: Base ${a}s ${CHAINS.lasna.txUrl(r1.hash)}`);
+    console.log(`              Unichain ${b}s ${CHAINS.lasna.txUrl(r2.hash)}`);
   } else {
     const fmt = (x) => ethers.formatUnits(x, 6);
     const [open, checks, payouts] = await hub.queueSizes();
