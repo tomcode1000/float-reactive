@@ -65,6 +65,14 @@ contract FloatHub is AbstractReactive {
         uint256 chainId;
     }
 
+    struct Owed {
+        bytes32 orderId;
+        address to;
+        uint256 amount;
+        uint256 preferred;
+        uint8 reason;
+    }
+
     struct Payout {
         uint256 chainId;
         address to;
@@ -98,6 +106,8 @@ contract FloatHub is AbstractReactive {
     bytes32[] public payoutList; // payouts awaiting `Paid`
     uint256 public resendCursor;
     uint256 public payoutSeq;
+    Owed[] public owedList; // amounts that could not be placed yet, paid oldest-first on later ticks
+    uint256 public owedHead;
 
     // Running stats for the dashboard / eval
     int256 public reserve; // funded liquidity minus losses plus recovered debt
@@ -118,6 +128,7 @@ contract FloatHub is AbstractReactive {
     event ReorgCaught(bytes32 indexed orderId, bool escrowMissing, bool fillMissing, address indexed solver, uint256 debtAdded);
     event DebtRecovered(address indexed solver, uint256 amount);
     event LateFill(bytes32 indexed orderId, address indexed solver);
+    event Shortfall(bytes32 indexed orderId, address indexed to, uint256 amount);
 
     // payout reasons
     uint8 internal constant R_REPAY = 0;
@@ -371,7 +382,30 @@ contract FloatHub is AbstractReactive {
             repaidOnChosenChain += onPreferred;
             repaidElsewhere += (amount - left) - onPreferred;
         }
-        if (left > 0) shortfall += left; // should never happen while the reserve is solvent
+        if (left > 0) {
+            // Only possible once the reserve is used up. Never dropped: queued and paid on later ticks.
+            shortfall += left;
+            owedList.push(Owed(id, to, left, preferred, reason));
+            emit Shortfall(id, to, left);
+        }
+    }
+
+    /// @dev Pays queued shortfalls, oldest first, as liquidity comes back.
+    function _retryOwed() internal {
+        uint256 steps;
+        while (owedHead < owedList.length && steps++ < MAX_RESENDS_PER_TICK) {
+            Owed storage w = owedList[owedHead];
+            uint256 left = _payFrom(w.orderId, w.preferred, w.to, w.amount, w.reason);
+            for (uint256 i = 0; i < chains.length && left > 0; i++) {
+                if (chains[i] != w.preferred) left = _payFrom(w.orderId, chains[i], w.to, left, w.reason);
+            }
+            shortfall -= w.amount - left;
+            if (left > 0) {
+                w.amount = left;
+                return; // still short; try again next tick
+            }
+            owedHead++;
+        }
     }
 
     function _payFrom(bytes32 id, uint256 chainId, address to, uint256 want, uint8 reason) internal returns (uint256 left) {
@@ -402,6 +436,7 @@ contract FloatHub is AbstractReactive {
         _refundExpired(); // queues an escrow check for each expired order...
         _sendDueChecks(); // ...which goes out in the same tick when already due
         _resendStuckPayouts();
+        _retryOwed();
     }
 
     function _sendDueChecks() internal {
@@ -502,9 +537,5 @@ contract FloatHub is AbstractReactive {
 
     function _validRepayChain(uint256 wanted, uint256 fallback_) internal view returns (uint256) {
         return spokeOf[wanted] != address(0) ? wanted : fallback_;
-    }
-
-    function _min(uint256 a, uint256 b) internal pure returns (uint256) {
-        return a < b ? a : b;
     }
 }

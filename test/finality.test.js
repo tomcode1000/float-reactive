@@ -176,6 +176,30 @@ describe("Finality: confirm or claw back", function () {
     });
   });
 
+  describe("when the reserve runs out (the stated limit)", () => {
+    it("a make-whole the pool cannot cover is queued, never dropped, and paid when liquidity returns", async () => {
+      const g = await deployFloat({ checkDelay: 30 }); // no reserve at all
+      const o = await g.open({ amountIn: 100, amountOut: 99 });
+      await g.relay.settle(o.receipt);
+      await g.relay.drain(await g.fillThenReorg(o.params, { repay: BASE })); // solver repaid from the only 100
+      const u0 = await g.tokenA.balanceOf(g.user.address);
+      await time.increase(31);
+      await g.relay.tick();
+      expect(await g.hub.shortfall()).to.equal(USD(100));
+      expect(await g.tokenA.balanceOf(g.user.address)).to.equal(u0); // nothing to pay with yet
+      expect((await g.hub.queryFilter(g.hub.filters.Shortfall()))[0].args.to).to.equal(g.user.address);
+      // Liquidity comes back (here: a top-up; in practice also the solver's debt repayment).
+      await g.fundSpoke(UNI, 60);
+      await g.relay.tick();
+      expect(await g.hub.shortfall()).to.equal(USD(40)); // partly paid, on Unichain
+      expect(await g.tokenB.balanceOf(g.user.address)).to.equal(USD(10000) + USD(60));
+      await g.fundSpoke(BASE, 100);
+      await g.relay.tick();
+      expect(await g.hub.shortfall()).to.equal(0);
+      expect(await g.tokenA.balanceOf(g.user.address)).to.equal(u0 + USD(40));
+    });
+  });
+
   describe("check plumbing", () => {
     it("a check answer from the wrong chain is ignored", async () => {
       const o = await f.open({ mode: 1 });
