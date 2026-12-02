@@ -1,13 +1,14 @@
 {
-  "generatedAt": "2026-12-02T10:01:50.397Z",
-  "tests": 76,
-  "passing": 76,
+  "generatedAt": "2026-12-02T14:15:11.054Z",
+  "tests": 81,
+  "passing": 81,
   "failing": 0,
   "pending": 0,
-  "durationMs": 15670,
+  "durationMs": 13927,
   "byFile": {
     "finality.test.js": 15,
-    "hub.test.js": 32,
+    "gas.test.js": 3,
+    "hub.test.js": 34,
     "invariants.test.js": 6,
     "spoke.test.js": 23
   }
