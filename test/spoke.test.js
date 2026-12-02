@@ -130,18 +130,25 @@ describe("FloatSpoke", function () {
       expect(await f.spokeA.paid(ethers.id("p2"))).to.equal(false);
     });
 
-    it("check() reports what exists on the current chain history", async () => {
+    it("check() reports what exists on the current chain history, one event per batch", async () => {
       const { id, params } = await f.open();
       await f.fill(params);
       const ghost = ethers.id("never-happened");
-      const pa = f.spokeA.interface.encodeFunctionData("check", [ethers.ZeroAddress, [id, ghost], []]);
-      await expect(f.proxy.deliver(await f.hub.getAddress(), await f.spokeA.getAddress(), pa))
-        .to.emit(f.spokeA, "Checked").withArgs(id, 0, true)
-        .and.to.emit(f.spokeA, "Checked").withArgs(ghost, 0, false);
-      const pb = f.spokeB.interface.encodeFunctionData("check", [ethers.ZeroAddress, [], [id, ghost]]);
-      await expect(f.proxy.deliver(await f.hub.getAddress(), await f.spokeB.getAddress(), pb))
-        .to.emit(f.spokeB, "Checked").withArgs(id, 1, true)
-        .and.to.emit(f.spokeB, "Checked").withArgs(ghost, 1, false);
+      const read = async (spoke, escrowIds, fillIds) => {
+        const p = spoke.interface.encodeFunctionData("check", [ethers.ZeroAddress, escrowIds, fillIds]);
+        const r = await (await f.proxy.deliver(await f.hub.getAddress(), await spoke.getAddress(), p)).wait();
+        return r.logs.map((l) => { try { return spoke.interface.parseLog(l); } catch { return null; } }).filter((x) => x && x.name === "Checked");
+      };
+      const a = await read(f.spokeA, [id, ghost], []);
+      expect(a.length).to.equal(1);
+      expect(a[0].args.kind).to.equal(0);
+      expect([...a[0].args.orderIds]).to.deep.equal([id, ghost]);
+      expect([...a[0].args.ok]).to.deep.equal([true, false]);
+      const b = await read(f.spokeB, [], [id, ghost]);
+      expect(b.length).to.equal(1);
+      expect(b[0].args.kind).to.equal(1);
+      expect([...b[0].args.ok]).to.deep.equal([true, false]);
+      expect((await read(f.spokeA, [], [])).length).to.equal(0); // empty batch: no event, nothing to pay for
     });
 
     it("rejects check() called directly", async () => {

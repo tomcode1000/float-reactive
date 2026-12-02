@@ -41,7 +41,8 @@ contract FloatSpoke is AbstractCallback {
     event Filled(bytes32 indexed orderId, address indexed solver, uint256 repayChainId);
     event Paid(bytes32 indexed payoutId, address indexed to, uint256 amount);
     event PayoutShort(bytes32 indexed payoutId, uint256 amount, uint256 balance);
-    event Checked(bytes32 indexed orderId, uint8 kind, bool ok);
+    /// @notice One event per batch, so the hub pays for one reactive transaction per batch, not per order.
+    event Checked(uint8 kind, bytes32[] orderIds, bool[] ok);
     event Funded(address indexed from, uint256 amount);
 
     error SameChain();
@@ -141,11 +142,15 @@ contract FloatSpoke is AbstractCallback {
         onlyServiceProvider
         onlyCallbackSender(hub_)
     {
-        for (uint256 i = 0; i < escrowIds.length; i++) {
-            emit Checked(escrowIds[i], FloatTypes.CHECK_ESCROW, escrowed[escrowIds[i]] != 0);
+        if (escrowIds.length > 0) {
+            bool[] memory ok = new bool[](escrowIds.length);
+            for (uint256 i = 0; i < escrowIds.length; i++) ok[i] = escrowed[escrowIds[i]] != 0;
+            emit Checked(FloatTypes.CHECK_ESCROW, escrowIds, ok);
         }
-        for (uint256 i = 0; i < fillIds.length; i++) {
-            emit Checked(fillIds[i], FloatTypes.CHECK_FILL, filledBy[fillIds[i]] != address(0));
+        if (fillIds.length > 0) {
+            bool[] memory ok = new bool[](fillIds.length);
+            for (uint256 i = 0; i < fillIds.length; i++) ok[i] = filledBy[fillIds[i]] != address(0);
+            emit Checked(FloatTypes.CHECK_FILL, fillIds, ok);
         }
     }
 
