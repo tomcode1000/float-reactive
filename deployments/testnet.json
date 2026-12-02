@@ -11,9 +11,9 @@
     "block": 66489520
   },
   "spokeBase": {
-    "address": "0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf",
-    "tx": "0x163848c12dd972ab0b9408f3b6888888095b563ad9d0456e04cb5381596cb52b",
-    "block": 66489527
+    "address": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+    "tx": "0xd465c561b7c7abae8195331f1d7b830fca854363fe021c289fc3d9c95ce76837",
+    "block": 66573646
   },
   "tokenUnichain": {
     "address": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
@@ -21,9 +21,9 @@
     "block": 69367348
   },
   "spokeUnichain": {
-    "address": "0x86C80E82102BA846aBd10fCc05C090920b9a734E",
-    "tx": "0x0d1c96397fb227e46cc8cfba8bd6e5161859c1d416cdf6f39566a413c54077a8",
-    "block": 69367350
+    "address": "0x16def9e2332F8CB7d846825b998D8df9cb57b3d2",
+    "tx": "0xbe36eaf6f017d9f2975258788a8ca5cd025c0a636c5f90dabca71f9f2d26de7e",
+    "block": 69384173
   },
   "addSpokeBase": {
     "tx": "0x5bdb13f5766caacb285eaabb53c50d34a16cdd663202ec8956fe5b139cbb9b6f",
@@ -37,5 +37,70 @@
     "tx": "0x820d355bbdc8cba577a151a46df5c4c813732823685f80dd57843257a26110e0",
     "refundGrace": 120,
     "resendAfter": 120
+  },
+  "v2": {
+    "spokeBase": {
+      "address": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+      "tx": "0xd465c561b7c7abae8195331f1d7b830fca854363fe021c289fc3d9c95ce76837",
+      "block": 66573646
+    },
+    "spokeUnichain": {
+      "address": "0x16def9e2332F8CB7d846825b998D8df9cb57b3d2",
+      "tx": "0xbe36eaf6f017d9f2975258788a8ca5cd025c0a636c5f90dabca71f9f2d26de7e",
+      "block": 69384173
+    },
+    "resolverBase": {
+      "address": "0xe44d509A07c6b7da95dB486616ecC342E5c686ca",
+      "tx": "0x99a0e6a4158d58804d7d69c84144cda1fa2e79c8128c95e7a2cd925376b0f356",
+      "block": 66573718
+    },
+    "resolverBaseConfig": {
+      "txs": [
+        "0xdeb682d168a4a74b7ee52ec709e2649549e9802d6df041dbec954604c6c033a5",
+        "0x10df03238990e1205d479e21de7f350cf79d88c7a333bf3e1be468694af95c13"
+      ]
+    },
+    "resolverUnichain": {
+      "address": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+      "tx": "0xecc2c957a21d6a38b0c631d77a9abc6d8ab7765194eb074e2ee7b3bf3b3aa98f",
+      "block": 69384190
+    },
+    "resolverUnichainConfig": {
+      "txs": [
+        "0x8219a428aa238ac73cdb17c30bd86d77be57fe5e9a43dbdb3ea9aaaf2ddf6860",
+        "0x62206f5cbeea81a58a07e055bf9a1393d0d91bd679aba650da4160e1bc6d93ba"
+      ]
+    },
+    "addSpokeBase": {
+      "tx": "0x36008150a00ee353fdd84bc45bc0cfef52098290fc12fb046d496798e47fd65f",
+      "checkDelay": 90
+    },
+    "addSpokeUnichain": {
+      "tx": "0xb0e06cb846aae8ece1d790be2f1aab094b83a5d75299b2998a899c11541790f1",
+      "checkDelay": 720
+    }
+  },
+  "previous": {
+    "spokeBase": {
+      "address": "0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf",
+      "tx": "0x163848c12dd972ab0b9408f3b6888888095b563ad9d0456e04cb5381596cb52b",
+      "block": 66489527
+    },
+    "spokeUnichain": {
+      "address": "0x86C80E82102BA846aBd10fCc05C090920b9a734E",
+      "tx": "0x0d1c96397fb227e46cc8cfba8bd6e5161859c1d416cdf6f39566a413c54077a8",
+      "block": 69367350
+    },
+    "note": "v1 spokes (two-argument fill only), used for the first 19 live orders"
+  },
+  "resolverBase": {
+    "address": "0xe44d509A07c6b7da95dB486616ecC342E5c686ca",
+    "tx": "0x99a0e6a4158d58804d7d69c84144cda1fa2e79c8128c95e7a2cd925376b0f356",
+    "block": 66573718
+  },
+  "resolverUnichain": {
+    "address": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+    "tx": "0xecc2c957a21d6a38b0c631d77a9abc6d8ab7765194eb074e2ee7b3bf3b3aa98f",
+    "block": 69384190
   }
 }
