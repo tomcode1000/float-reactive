@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+// Measures the full loop for every order on the live deployment, from on-chain records only:
+//
+//   Opened (origin chain) -> Filled (destination chain) -> hub OrderFilled + PayoutSent (Lasna)
+//   -> Paid (repay chain)
+//
+// Legs reported per order (block timestamps, seconds):
+//   fillToHub    destination fill block -> Lasna block where the hub reacted
+//   hubToPaid    Lasna reaction -> repay-chain block where the spoke paid the solver
+//   fillToRepay  the whole loop the solver waits for (the number that matters)
+// Plus how often the solver was repaid on the chain it asked for (netting).
+//
+// Usage: node scripts/measure-latency.js
+// Writes docs/runs/latency-<date>.json (every order, with tx links) and docs/runs/latency-summary.json.
+const fs = require("fs");
+const path = require("path");
+const { CHAINS, ROOT, provider, contract, loadDeployments } = require("./lib/chains");
+
+async function logs(c, filter, fromBlock, step = 5000) {
+  const head = await c.runner.provider.getBlockNumber();
+  const out = [];
+  for (let b = fromBlock; b <= head; b += step) out.push(...(await c.queryFilter(filter, b, Math.min(head, b + step - 1))));
+  return out;
+}
+
+function stats(xs) {
+  const a = [...xs].sort((x, y) => x - y);
+  if (!a.length) return null;
+  const q = (p) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
+  return { n: a.length, min: a[0], median: q(0.5), p90: q(0.9), p95: q(0.95), max: a[a.length - 1], mean: +(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2) };
+}
+
+async function main() {
+  const d = loadDeployments();
+  const P = { base: provider("base"), unichain: provider("unichain"), lasna: provider("lasna") };
+  const spokes = { base: contract("FloatSpoke", d.spokeBase.address, P.base), unichain: contract("FloatSpoke", d.spokeUnichain.address, P.unichain) };
+  const hub = contract("FloatHub", d.hub.address, P.lasna);
+  const keyOf = { [CHAINS.base.chainId]: "base", [CHAINS.unichain.chainId]: "unichain" };
+
+  const tsCache = {};
+  const ts = async (k, n) => {
+    const id = `${k}:${n}`;
+    if (!(id in tsCache)) tsCache[id] = (await P[k].getBlock(n)).timestamp;
+    return tsCache[id];
+  };
+
+  console.log("Reading events...");
+  const opened = {}, filled = {}, paid = {};
+  for (const k of ["base", "unichain"]) {
+    const from = d[k === "base" ? "spokeBase" : "spokeUnichain"].block;
+    for (const e of await logs(spokes[k], spokes[k].filters.Opened(), from)) opened[e.args.orderId] = { k, e };
+    for (const e of await logs(spokes[k], spokes[k].filters.Filled(), from)) filled[e.args.orderId] = { k, e };
+    for (const e of await logs(spokes[k], spokes[k].filters.Paid(), from)) paid[e.args.payoutId] = { k, e };
+  }
+  const hubFilled = {};
+  for (const e of await logs(hub, hub.filters.OrderFilled(), d.hub.block)) hubFilled[e.args.orderId] = e;
+  const payoutsByOrder = {};
+  for (const e of await logs(hub, hub.filters.PayoutSent(), d.hub.block)) {
+    if (e.args.reason !== 0n) continue; // solver repayments only
+    (payoutsByOrder[e.args.orderId] ||= []).push(e);
+  }
+
+  const rows = [];
+  for (const [id, f] of Object.entries(filled)) {
+    const h = hubFilled[id];
+    const ps = payoutsByOrder[id] || [];
+    const done = ps.map((p) => ({ p, paid: paid[p.args.payoutId] })).filter((x) => x.paid);
+    if (!h || !done.length || done.length !== ps.length) continue;
+    const fillT = await ts(f.k, f.e.blockNumber);
+    const hubT = await ts("lasna", h.blockNumber);
+    let lastPaidT = 0;
+    let onChosen = 0n, elsewhere = 0n;
+    for (const x of done) {
+      const t = await ts(x.paid.k, x.paid.e.blockNumber);
+      if (t > lastPaidT) lastPaidT = t;
+      if (x.p.args.chainId === h.args.repayChainId) onChosen += x.p.args.amount;
+      else elsewhere += x.p.args.amount;
+    }
+    const o = opened[id];
+    rows.push({
+      orderId: id,
+      route: o ? `${o.k} -> ${f.k}` : `? -> ${f.k}`,
+      instant: h.args.instant,
+      openTx: o ? CHAINS[o.k].txUrl(o.e.transactionHash) : null,
+      fillTx: CHAINS[f.k].txUrl(f.e.transactionHash),
+      hubTx: CHAINS.lasna.txUrl(h.transactionHash),
+      paidTx: done.map((x) => CHAINS[x.paid.k].txUrl(x.paid.e.transactionHash)),
+      openToFill: o ? fillT - (await ts(o.k, o.e.blockNumber)) : null,
+      fillToHub: hubT - fillT,
+      hubToPaid: lastPaidT - hubT,
+      fillToRepay: lastPaidT - fillT,
+      repaidOnChosenChain: elsewhere === 0n,
+      repayChain: keyOf[h.args.repayChainId],
+    });
+  }
+  const instant = rows.filter((r) => r.instant);
+  const summary = {
+    generatedAt: new Date().toISOString(),
+    deployment: { hub: d.hub.address, spokeBase: d.spokeBase.address, spokeUnichain: d.spokeUnichain.address },
+    orders: instant.length,
+    fillToRepaySeconds: stats(instant.map((r) => r.fillToRepay)),
+    fillToHubSeconds: stats(instant.map((r) => r.fillToHub)),
+    hubToPaidSeconds: stats(instant.map((r) => r.hubToPaid)),
+    openToFillSeconds: stats(instant.filter((r) => r.openToFill !== null).map((r) => r.openToFill)),
+    repaidOnChosenChainShare: instant.length ? +(instant.filter((r) => r.repaidOnChosenChain).length / instant.length).toFixed(3) : null,
+    note: "Block timestamps have 1-second resolution. Only INSTANT orders whose every repayment payout was confirmed by a Paid event are counted.",
+  };
+  const date = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync(path.join(ROOT, "docs", "runs", `latency-${date}.json`), JSON.stringify({ summary, orders: rows }, null, 2) + "\n");
+  fs.writeFileSync(path.join(ROOT, "docs", "runs", "latency-summary.json"), JSON.stringify(summary, null, 2) + "\n");
+  console.log(JSON.stringify(summary, null, 2));
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
