@@ -24,10 +24,10 @@ volume; the top three **86.1%**. Across's own fill latency in the window: median
 **Replay.** A newcomer with a fixed bankroll serves every real order it can afford at that moment, in
 the order they happened, and is repaid a fixed delay after each fill. Only the delay changes between rows.
 
-| Bankroll | Across (~90 min repayment) | Fast messaging (~2 min) | **Float (3 s)** |
+| Bankroll | Across (~90 min repayment) | Fast messaging (~2 min) | **Float (2 s, measured live)** |
 |---|---|---|---|
-| $100 | 13 orders, $100 (1.6%) | 277 orders, $1,581 (34.5%) | **525 orders, $8,795 (65.3%)** |
-| $1,000 | 45 orders, $1,000 (5.6%) | 560 orders, $15,575 (69.7%) | **741 orders, $68,414 (92.2%)** |
+| $100 | 13 orders, $100 (1.6%) | 277 orders, $1,581 (34.5%) | **535 orders, $9,632 (66.5%)** |
+| $1,000 | 45 orders, $1,000 (5.6%) | 560 orders, $15,575 (69.7%) | **743 orders, $69,247 (92.4%)** |
 | $10,000 | 90 orders, $10,000 (11.2%) | 753 orders, $121,980 (93.7%) | **790 orders, $185,650 (98.3%)** |
 
 Percentages are the share of all 804 orders.
@@ -37,8 +37,8 @@ Percentages are the share of all 804 orders.
   isolates the effect of repayment speed on what a bankroll *can* serve.
 - Funds are treated as interchangeable across chains here. Whether the money comes back on the right
   chain is question 2.
-- 3 s is the Float target. When `docs/runs/latency-summary.json` exists (after the live run), the script
-  uses the measured median instead and says so in its output.
+- 2 s is the live median fill → repaid over 19 testnet orders (`runs/latency-summary.json`); the script
+  reads it from there and says so in its output.
 - "~90 min" is Across's documented repayment cycle; "~2 min" stands for deBridge-style messaging (its docs
   give under 2 minutes end to end). Neither is a live measurement of those systems.
 - One 37-minute window. Other windows will move the numbers.
@@ -94,4 +94,13 @@ repayments; a solver that never returns leaves its debt on the reserve, which is
 ## 4. Latency on testnet
 
 Measured from block timestamps only (1-second resolution), per order: destination fill -> hub reaction on
-Lasna -> `Paid` on the repay chain. Filled in after the live run: [`runs/latency-summary.json`](runs/).
+Lasna -> `Paid` on the repay chain. 19 live orders (real Across orders touching Base, both directions):
+
+| | Median | p95 | Max |
+|---|---|---|---|
+| Fill → solver repaid | **2 s** | 3 s | 3 s |
+| Reactive → paid | 3 s | 3 s | 3 s |
+
+79% repaid on the chain the solver asked for. All 19 confirmed final by live finality checks. Lasna's clock
+runs ~1 s behind the L2s, so per-leg splits carry ~1 s of skew; the end-to-end number compares two L2 clocks.
+Raw: [`runs/latency-2026-12-02.json`](runs/latency-2026-12-02.json), [`runs/latency-summary.json`](runs/latency-summary.json).

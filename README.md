@@ -9,7 +9,7 @@
 ![track](https://img.shields.io/badge/track-Every%20Second%20Counts-f59e0b)
 
 **Built for the [Reactive Omni Buildathon](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail), track Every Second Counts.**
-**Demo video:** link added at submission · **Live deployment:** [contract addresses and loop transactions](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
+**Demo video:** link added at submission · **Live on testnet:** [solvers repaid in **2 s** median over 19 live orders, with every transaction](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
 
 When you move money between blockchains today, a *solver* pays you on the new chain within
 seconds, out of its own pocket, and then waits to get your money back. On Across, the largest
@@ -21,7 +21,7 @@ in this repo, **one solver filled 47% of the volume and the top three filled 86%
 reactive contract on Reactive Network. The solver's money comes straight back, ready for the next
 customer, and it never has to bridge its own inventory.
 
-> Replaying 804 real Across orders with a $1,000 bankroll: **45 orders** under Across's 90-minute repayment, **741 orders (92% of all orders)** under Float. ([eval](docs/EVAL.md))
+> Live on testnet, solvers are repaid **2 seconds** (median) after their fill. Replaying 804 real Across orders with a $1,000 bankroll: **45 orders** under Across's 90-minute repayment, **743 orders (92% of all orders)** under Float. ([eval](docs/EVAL.md))
 
 ## Contents
 
@@ -41,7 +41,7 @@ customer, and it never has to bridge its own inventory.
 | Claim | Evidence |
 |---|---|
 | Solver volume is concentrated: top solver 47%, top 3 86% (real Across data, 2026-12-02) | [eval output](docs/runs/eval-capital.json) from [saved Across API pages](docs/runs/across-2026-12-02/); script [`scripts/eval-capital.js`](scripts/eval-capital.js) |
-| With $1,000, a solver serves 45 real orders under a 90-minute repayment cycle, 560 under ~2-minute messaging, **741 (92%) under Float** | [EVAL.md, part 1](docs/EVAL.md#1-capital-what-a-small-solver-can-do) |
+| With $1,000, a solver serves 45 real orders under a 90-minute repayment cycle, 560 under ~2-minute messaging, **743 (92%) under Float** (using the live 2 s) | [EVAL.md, part 1](docs/EVAL.md#1-capital-what-a-small-solver-can-do) |
 | Netting works on real flow: 51% of stablecoin orders could be repaid **instantly** on the chain the solver spent on (token-matched) | [EVAL.md, part 2](docs/EVAL.md#2-netting-repaid-on-the-chain-you-choose) |
 | The reactive contract decides who is paid, on which chain, from whose escrow | [`contracts/FloatHub.sol`](contracts/FloatHub.sol) `_applyFill`, `_repaySolver`, `_distribute`; tests under "netting" in [`test/hub.test.js`](test/hub.test.js) |
 | Every fast repayment is checked again once the chain is safe; a vanished fill or deposit is caught | [`FloatHub._sendDueChecks` / `_resolve`](contracts/FloatHub.sol), [`FloatSpoke.check`](contracts/FloatSpoke.sol); [`test/finality.test.js`](test/finality.test.js) simulates real reorgs with `evm_snapshot`/`evm_revert` |
@@ -49,8 +49,8 @@ customer, and it never has to bridge its own inventory.
 | The fuzz test found a real bug (refunding a deposit a reorg had removed); fixed with a regression test | commit `Fix: check the deposit still exists before refunding an expired order`; tests under "refunds are checked too" |
 | A refund can never race a fill | Spoke refuses fills after the deadline; hub refunds only after deadline + grace + an escrow check. Test `accepts a fill exactly at the deadline and refuses one a second later` |
 | Callbacks only come from the hub, through Reactive's proxy | `onlyServiceProvider` + `onlyCallbackSender` on every callback; tests `rejects a payout called directly by anyone`, `...from a reactive contract that is not the hub` |
-| Full loop on testnet, with latency measured per order | [Live on testnet](#live-on-testnet), [`scripts/measure-latency.js`](scripts/measure-latency.js) |
-| 76 tests, 99% line coverage, CI and CodeQL on every push | [test summary](docs/assets/test-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
+| Full loop live on testnet: **fill → repaid in 2 s median, 3 s p95** over 19 orders; 79% repaid on the chosen chain; all 19 confirmed final by live checks | [Live on testnet](#live-on-testnet), [per-order record with tx links](docs/runs/latency-2026-12-02.json) |
+| 81 tests, 99% line coverage, CI and CodeQL on every push; every `react()` proven under Reactive's 900,000-gas cap | [test summary](docs/assets/test-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
 
 Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 
@@ -174,7 +174,7 @@ the reserve's size; beyond it, users are paid late, not never.
 
 ## What is live, and what is not
 
-- **Live on testnet:** see [Live on testnet](#live-on-testnet).
+- **Live on testnet:** the hub, both spokes, the solver bot and 19 replayed orders: deposits, fills, reactive repayments, netting and finality checks, all with transaction links in [Live on testnet](#live-on-testnet).
 - **Real data:** the market numbers and the replayed order flow come from Across's public API,
   saved unmodified in [`docs/runs/across-2026-12-02/`](docs/runs/across-2026-12-02/).
 - **Simulated:** reorgs (Base and Unichain testnets don't reorg on request), in tests and the local
@@ -190,8 +190,38 @@ the reserve's size; beyond it, users are paid late, not never.
 
 ### Live on testnet
 
-_Filled in after deployment: contract addresses, one full loop with every transaction hash, and the
-measured latency table._
+Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.json`](docs/runs/latency-2026-12-02.json), with a transaction link for every step of every order.
+
+| Contract | Chain | Address |
+|---|---|---|
+| `FloatHub` (reactive contract) | Reactive Lasna | [`0x0a28c3be81550177BE5e9cE5Bcbd57727755165c`](https://lasna.reactscan.net/address/0x0a28c3be81550177BE5e9cE5Bcbd57727755165c) |
+| `FloatSpoke` | Base Sepolia | [`0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf`](https://sepolia.basescan.org/address/0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf) |
+| `FloatSpoke` | Unichain Sepolia | [`0x86C80E82102BA846aBd10fCc05C090920b9a734E`](https://sepolia.uniscan.xyz/address/0x86C80E82102BA846aBd10fCc05C090920b9a734E) |
+| fUSD test token | Base Sepolia / Unichain Sepolia | `0x86C80E82102BA846aBd10fCc05C090920b9a734E` / `0x0a28c3be81550177BE5e9cE5Bcbd57727755165c` |
+
+**One full loop, with netting** (a real Across order replayed at 1/100 size; the solver spent on Unichain and was repaid on Unichain, from escrow of an order going the other way):
+
+| Step | Chain | Transaction |
+|---|---|---|
+| 1. User locks fUSD (`Opened`) | Base Sepolia | [`0x1e4cb233…`](https://sepolia.basescan.org/tx/0x1e4cb233c01f6413100b6a4e8d6411c6909bb7fa71f2fa0d510c63e86bd68474) |
+| 2. Solver pays the user (`Filled`, repay on Unichain) | Unichain Sepolia | [`0x7e95d588…`](https://sepolia.uniscan.xyz/tx/0x7e95d588dfb94e27547a7160f93c6547fd9ea8affc56bfd0389f2133120be98c) |
+| 3. `react()` decides and requests the payout callback | Reactive Lasna | [`0x090ce983…`](https://lasna.reactscan.net/tx/0x090ce9833acc075cc6abcc281201558db528c137055704beb0d5bcaa240bf179) |
+| 4. Callback pays the solver (`Paid`), 2 s after step 2 | Unichain Sepolia | [`0xd9453f4f…`](https://sepolia.uniscan.xyz/tx/0xd9453f4f8249d0fea7e51f1039f307984baf0e2cb65f368867d42bdf8737914e) |
+| 5. Cron tick sends finality checks to both chains | Reactive Lasna | [`0x374713d2…`](https://lasna.reactscan.net/tx/0x374713d25a4ecd6bd31ee60bb883361415ccee2f567425a5c376a1eaf9e88d47) |
+| 6. Both answers in: order final (`OrderFinal`) | Reactive Lasna | [`0x80811e70…`](https://lasna.reactscan.net/tx/0x80811e7059bd6fed836f714a0deff2fd70de527e2fcc3d8c0102e833fa71ada2) |
+
+**Measured over 19 live orders** (real Across orders touching Base, both directions, 1/100 size; `npm run latency`):
+
+| | Median | p95 | Max |
+|---|---|---|---|
+| **Fill → solver repaid** (destination fill block → `Paid` block) | **2 s** | **3 s** | 3 s |
+| Reactive → paid (Lasna reaction → `Paid` block) | 3 s | 3 s | 3 s |
+
+- **Repaid on the chain the solver asked for: 79%** of orders (the rest split across both chains, as designed).
+- **Finality:** all 19 checked on both chains by Cron ticks and confirmed final; no reorgs occurred (testnets were calm; reorg handling is proven in the tests and the eval).
+- **Cost:** about 0.08 lREACT of reactive transactions per order, plus ~0.02 per Cron100 tick.
+- **Clock note:** each chain keeps its own clock and Lasna's runs about a second behind the L2s, so the per-leg split can read 0 or -1 s; the fill → repaid number compares two L2 clocks and is the reliable one. Deposit → fill times (median 11 s) are our single-threaded demo solver, not Float.
+- The first-ever loop is kept separately: [`2026-12-02-first-live-loop.json`](docs/runs/2026-12-02-first-live-loop.json).
 
 ## Run it yourself
 
@@ -201,7 +231,7 @@ measured latency table._
 git clone --recurse-submodules https://github.com/tomcode1000/float-reactive.git
 cd float-reactive
 npm install
-npm test                 # 76 tests
+npm test                 # 81 tests
 npm run coverage         # line coverage report in coverage/
 npm run demo             # the whole system, locally, on real Across order flow
 npm run eval:capital     # market numbers and the bankroll replay -> docs/runs/eval-capital.json
@@ -256,13 +286,14 @@ npm run latency                  # -> docs/runs/latency-<date>.json (every order
 
 ## Tests
 
-76 tests across four files, run on every push ([summary](docs/assets/test-summary.json)):
+81 tests across five files, run on every push ([summary](docs/assets/test-summary.json)):
 
 | File | Tests | What it proves |
 |---|---|---|
 | [`test/spoke.test.js`](test/spoke.test.js) | 23 | Deposits and their validation, fills, the deadline edge (fill at the deadline yes, a second later no), tampered orders, callback authentication, idempotent payouts, short balances, finality checks |
-| [`test/hub.test.js`](test/hub.test.js) | 32 | Subscriptions and access control, untrusted logs dropped, the loop in one pass, fill-before-deposit ordering, netting on the chosen chain, split payouts, SAFE mode, batched checks, automatic refunds, late fills, payout re-sends |
+| [`test/hub.test.js`](test/hub.test.js) | 34 | Subscriptions and access control, untrusted logs dropped, the loop in one pass, fill-before-deposit ordering, netting on the chosen chain, split payouts, SAFE mode, batched checks, automatic refunds, late fills, payout re-sends |
 | [`test/finality.test.js`](test/finality.test.js) | 15 | Real reorgs: vanished fill after instant repayment (user made whole, solver debt, reserve, debt cleared), SAFE mode, phantom deposits, refund checks (the fuzz-found bug), reserve running out |
+| [`test/gas.test.js`](test/gas.test.js) | 3 | Every `react()` fits Reactive's 900,000-gas cap: the busiest tick, a batch of 16 SAFE confirmations (queued decisions all still land), and a random run. The simulator enforces the real limit on every call |
 | [`test/invariants.test.js`](test/invariants.test.js) | 6 | Random traffic with reorgs: users lose nothing, every ledger equals its spoke's real balance, nothing unplaced, nothing repaid twice |
 
 The local Reactive simulator ([`test/helpers/reactive.js`](test/helpers/reactive.js)) etches a mock
