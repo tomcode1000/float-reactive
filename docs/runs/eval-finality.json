@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-02T09:55:01.474Z",
+  "method": "Seeded random traffic on the local Reactive simulator; reorgs simulated with evm_snapshot/evm_revert (the event was mined, its log delivered, then the chain rolled back).",
+  "params": {
+    "runs": 50,
+    "stepsPerRun": 40,
+    "fillReorgRate": 0.15,
+    "phantomDepositRate": 0.1,
+    "reservePerChainUsd": 2000
+  },
+  "totals": {
+    "runs": 50,
+    "orders": 796,
+    "realFills": 510,
+    "reorgedFills": 76,
+    "phantomDeposits": 99,
+    "float": {
+      "userLossUsd": 0,
+      "runsWithViolations": 0,
+      "violations": []
+    },
+    "naive": {
+      "wrongPayments": 161,
+      "userLossUsd": 7191,
+      "poolLossUsd": 9238
+    },
+    "reserveUsedUsd": 2007,
+    "outstandingDebtUsd": 2007
+  }
+}
