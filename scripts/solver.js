@@ -73,7 +73,7 @@ async function main() {
       }
       const seenAt = Date.now();
       try {
-        const tx = await dest.spoke.fill(p, p.destChainId, { nonce: dest.nonce++ });
+        const tx = await dest.spoke["fill((uint256,address,uint256,address,address,uint256,uint256,uint256,uint64,uint8),uint256)"](p, p.destChainId, { nonce: dest.nonce++ });
         const r = await tx.wait();
         console.log(`filled ${id.slice(0, 10)} ${ethers.formatUnits(p.amountOut, 6)} fUSD on ${dest.key} (${Date.now() - seenAt} ms) ${CHAINS[dest.key].txUrl(r.hash)}`);
         write({ orderId: id, origin: s.key, dest: dest.key, amountOut: p.amountOut.toString(), openedBlock: l.blockNumber, seenAt, filledTx: r.hash, filledAt: Date.now() });
