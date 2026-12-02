@@ -20,7 +20,9 @@
     "hub": "node scripts/hub.js",
     "site:data": "node scripts/build-site-data.js",
     "site:serve": "node scripts/build-site-data.js && python -m http.server 5188 --bind 127.0.0.1 --directory web",
-    "docs:tests": "node scripts/test-docs.js"
+    "docs:tests": "node scripts/test-docs.js",
+    "docs:check": "node scripts/check-docs.js",
+    "measure:chains": "node scripts/measure-chains.js"
   },
   "keywords": [],
   "author": "",
