@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-02T09:52:38.125Z",
+  "tests": 76,
+  "passing": 76,
+  "failing": 0,
+  "pending": 0,
+  "durationMs": 17528,
+  "byFile": {
+    "finality.test.js": 15,
+    "hub.test.js": 32,
+    "invariants.test.js": 6,
+    "spoke.test.js": 23
+  }
+}
