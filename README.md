@@ -3,7 +3,7 @@
 [![CI](https://github.com/tomcode1000/float-reactive/actions/workflows/ci.yml/badge.svg)](https://github.com/tomcode1000/float-reactive/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/tomcode1000/float-reactive/actions/workflows/codeql.yml/badge.svg)](https://github.com/tomcode1000/float-reactive/actions/workflows/codeql.yml)
 [![tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tomcode1000/float-reactive/main/docs/assets/test-badge.json)](docs/assets/test-summary.json)
-![coverage](https://img.shields.io/badge/line%20coverage-99%25-brightgreen)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tomcode1000/float-reactive/main/docs/assets/coverage-badge.json)](docs/assets/coverage-summary.json)
 ![Reactive Omni](https://img.shields.io/badge/Reactive-Omni%20%C2%B7%20Lasna-6d28d9)
 ![chains](https://img.shields.io/badge/chains-Base%20Sepolia%20%C2%B7%20Unichain%20Sepolia-2563eb)
 ![track](https://img.shields.io/badge/track-Every%20Second%20Counts-f59e0b)
@@ -50,7 +50,7 @@ customer, and it never has to bridge its own inventory.
 | A refund can never race a fill | Spoke refuses fills after the deadline; hub refunds only after deadline + grace + an escrow check. Test `accepts a fill exactly at the deadline and refuses one a second later` |
 | Callbacks only come from the hub, through Reactive's proxy | `onlyServiceProvider` + `onlyCallbackSender` on every callback; tests `rejects a payout called directly by anyone`, `...from a reactive contract that is not the hub` |
 | Full loop live on testnet: **fill → repaid in 2 s median, 3 s p95** over 19 orders; 79% repaid on the chosen chain; all 19 confirmed final by live checks | [Live on testnet](#live-on-testnet), [per-order record with tx links](docs/runs/latency-2026-12-02.json) |
-| 81 tests, 99% line coverage, CI and CodeQL on every push; every `react()` proven under Reactive's 900,000-gas cap | [test summary](docs/assets/test-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
+| 81 tests, every one listed and linked to its line; contracts at 100% line, 100% function, 88% branch coverage; CI and CodeQL on every push; every `react()` proven under Reactive's 900,000-gas cap | [docs/TESTS.md](docs/TESTS.md), [test summary](docs/assets/test-summary.json), [coverage summary](docs/assets/coverage-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
 
 Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 
@@ -232,7 +232,7 @@ git clone --recurse-submodules https://github.com/tomcode1000/float-reactive.git
 cd float-reactive
 npm install
 npm test                 # 81 tests
-npm run coverage         # line coverage report in coverage/
+npm run coverage         # coverage report in coverage/; node scripts/coverage-summary.js saves the summary
 npm run demo             # the whole system, locally, on real Across order flow
 npm run eval:capital     # market numbers and the bankroll replay -> docs/runs/eval-capital.json
 npm run eval:finality    # 50 random runs with reorgs -> docs/runs/eval-finality.json
