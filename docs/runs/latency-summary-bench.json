@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-03T11:22:42.835Z",
+  "deployment": {
+    "hub": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+    "spokeBase": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+    "spokeUnichain": "0x16def9e2332F8CB7d846825b998D8df9cb57b3d2"
+  },
+  "orders": 59,
+  "fillToRepaySeconds": {
+    "n": 59,
+    "min": 1,
+    "median": 1,
+    "p90": 3,
+    "p95": 3,
+    "max": 3,
+    "mean": 1.59
+  },
+  "fillToHubSeconds": {
+    "n": 59,
+    "min": -1,
+    "median": -1,
+    "p90": 0,
+    "p95": 0,
+    "max": 0,
+    "mean": -0.59
+  },
+  "hubToPaidSeconds": {
+    "n": 59,
+    "min": 1,
+    "median": 2,
+    "p90": 3,
+    "p95": 3,
+    "max": 4,
+    "mean": 2.19
+  },
+  "openToFillSeconds": {
+    "n": 59,
+    "min": 86,
+    "median": 102,
+    "p90": 168,
+    "p95": 170,
+    "max": 176,
+    "mean": 121.54
+  },
+  "wallFillToRepaySeconds": {
+    "n": 59,
+    "min": 2.2,
+    "median": 3.6,
+    "p90": 6.8,
+    "p95": 7.5,
+    "max": 8.3,
+    "mean": 4.33
+  },
+  "repaidOnChosenChainShare": 0.949,
+  "note": "Block timestamps have 1-second resolution, and each chain keeps its own clock: Lasna's runs about a second behind the L2s, so the per-leg split (fillToHub, hubToPaid) carries ~1 s of skew and can read negative. fillToRepay compares the destination's and the repay chain's clocks (both L2s) and is the reliable end-to-end number. Only INSTANT orders whose every repayment payout was confirmed by a Paid event are counted."
+}
