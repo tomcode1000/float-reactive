@@ -248,8 +248,10 @@
     // ?shot: capture mode for the demo film. Show only the linked section, at the top, so a headless
     // browser can photograph it without scrolling.
     if (new URLSearchParams(location.search).has("shot")) {
+      document.documentElement.classList.add("shot");
       document.querySelectorAll("main > .band").forEach((b) => { if (b.id !== deep[0]) b.hidden = true; });
     }
-    document.getElementById(deep[0]).scrollIntoView({ behavior: "instant", block: "start" });
+    if (document.documentElement.classList.contains("shot")) window.scrollTo(0, 0); // the section is the only one shown
+    else document.getElementById(deep[0]).scrollIntoView({ behavior: "instant", block: "start" });
   }
 })();

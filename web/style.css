@@ -268,6 +268,17 @@ td a { font: 12px var(--mono); margin-right: 12px; color: var(--muted); }
 .foot { max-width: 1160px; margin: 120px auto 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 28px 16px 48px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--faint); }
 .foot a { color: var(--muted); }
 
+/* ---- ?shot: capture mode for the demo film (one section, no nav, the whole section in one screen) */
+.shot .nav-wrap { display: none; }
+.shot *, .shot *::before, .shot *::after { transition: none !important; } /* headless capture: show end states */
+.shot .band { padding-top: 28px; }
+.shot .replay-grid { height: calc(100vh - 70px); min-height: 0; grid-template-columns: 500px minmax(0, 1fr); }
+.shot .replay-steps { padding: 26px 26px; }
+.shot .replay-steps h2 { font-size: 30px; }
+.shot .replay-steps .lede, .shot #steps li small { display: none; }
+.shot #steps { margin-top: 18px; }
+.shot #steps li { padding: 8px 10px; }
+
 /* ---- small screens */
 @media (max-width: 1040px) {
   .nav nav { gap: 16px; }
