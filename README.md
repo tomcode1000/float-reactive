@@ -60,6 +60,8 @@ next customer, and it never has to bridge its own inventory when flow runs both 
 
 | **Any ERC-7683 solver can fill Float orders**: `FloatResolver` returns each order as the standard's steps, variables, payments and named assumptions; a generic executor with no Float code filled 7 live orders from that output alone, each repaid to the solver's chosen address in 2 s median | [docs/ERC7683.md](docs/ERC7683.md) [[R6]](docs/REFERENCES.md#r6) [[C14]](docs/REFERENCES.md#c14) [[C15]](docs/REFERENCES.md#c15) [[M11]](docs/REFERENCES.md#m11) |
 
+| All 9 deployed contracts are source-verified on Sourcify with an **exact match** (deployed bytecode = this repo's source) | [verification record](docs/runs/verification-2026-12-03.json), e.g. [FloatHub on Sourcify](https://repo.sourcify.dev/5318007/0x0a28c3be81550177BE5e9cE5Bcbd57727755165c) [[M12]](docs/REFERENCES.md#m12) |
+
 Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 
 ## The hackathon's requirements, one by one
