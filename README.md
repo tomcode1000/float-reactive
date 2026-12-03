@@ -7,11 +7,12 @@
 ![Reactive Omni](https://img.shields.io/badge/Reactive-Omni%20%C2%B7%20Lasna-6d28d9)
 ![chains](https://img.shields.io/badge/chains-Base%20Sepolia%20%C2%B7%20Unichain%20Sepolia-2563eb)
 ![track](https://img.shields.io/badge/track-Every%20Second%20Counts-f59e0b)
+[![live site](https://img.shields.io/badge/live%20site-float.54--255--109--186.sslip.io-59d499)](https://float.54-255-109-186.sslip.io/)
 
 ![Float: the site's hero, with the loop between Unichain, Reactive and Base drawn underneath](docs/media/site-hero.png)
 
 **Built for the [Reactive Omni Buildathon](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail), track Every Second Counts.**
-**Demo video:** link added at submission · **Live on testnet:** [solvers repaid in **2 s** median over 19 live orders, with every transaction](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
+**Website:** [float.54-255-109-186.sslip.io](https://float.54-255-109-186.sslip.io/) · **Demo video:** link added at submission · **Live on testnet:** [solvers repaid in **2 s** median over 19 live orders, with every transaction](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
 
 When you move money between blockchains today, a *solver* pays you on the new chain within
 seconds, out of its own pocket, and then waits to get your money back [[R6]](docs/REFERENCES.md#r6). On Across, an
