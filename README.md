@@ -257,7 +257,7 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 | Wall clock: fill submitted → repayment seen | **3.6 s** | 7.5 s | 8.3 s |
 
 95% repaid on the chain the solver asked for. The wall-clock figure adds the fill's own confirmation and public-RPC polling
-(every 400 ms); it is what a solver actually waits. **85 live orders in all, 2 s median and 3 s worst on-chain.**
+(every 400 ms); it is what a solver actually waits. All 59 confirmed final by live checks sent after each chain's measured safe delay; no reorgs occurred. **85 live orders in all, every one final, 2 s median and 3 s worst on-chain.**
 
 **ERC-7683 upgrade** [[M8]](docs/REFERENCES.md#m8): new spokes with `fill(order, repayChain, repayTo)` and a `FloatResolver` on each chain, on the same hub
 (the first spokes are kept on record under `previous` in [`deployments/testnet.json`](deployments/testnet.json)):
