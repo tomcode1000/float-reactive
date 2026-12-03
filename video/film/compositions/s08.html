@@ -1,0 +1,36 @@
+<template>
+  <style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
+    #s08-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
+    #s08-stack { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s08-f0 { position: absolute; inset: 0; }
+    #s08-f0 img { width: 1920px; height: 1080px; display: block; }
+    #s08-f1 { position: absolute; inset: 0; }
+    #s08-f1 img { width: 1920px; height: 1080px; display: block; }
+    #s08-f2 { position: absolute; inset: 0; }
+    #s08-f2 img { width: 1920px; height: 1080px; display: block; }
+
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-clip" class="clip" data-start="0" data-duration="15.0" data-layout-allow-overflow>
+      <div id="s08-in">
+        <div id="s08-stack">
+          <div id="s08-f0"><img src="assets/shots/s08-race1.png" alt=""></div>
+          <div id="s08-f1"><img src="assets/shots/s08-race2.png" alt=""></div>
+          <div id="s08-f2"><img src="assets/shots/s08-race3.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s08-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s08-stack", { scale: 1 }, { scale: 1.012, duration: 14.95, ease: "none" }, 0);
+    tl.fromTo("#s08-f1", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 5.20);
+    tl.fromTo("#s08-f2", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 9.80);
+
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

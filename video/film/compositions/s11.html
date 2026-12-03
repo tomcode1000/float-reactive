@@ -1,0 +1,39 @@
+<template>
+  <style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
+    #s11-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
+    #s11-stack { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s11-f0 { position: absolute; inset: 0; }
+    #s11-f0 img { width: 1920px; height: 1080px; display: block; }
+    #s11x-c { position: absolute; left: 0; right: 0; top: 380px; text-align: center; }
+    #s11x-c img { width: 150px; height: auto; }
+    #s11x-c h1 { font-size: 96px; font-weight: 500; margin-top: 26px; }
+    #s11x-c p { font-size: 36px; color: #9c9c9d; margin-top: 16px; }
+    #s11x-foot { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; font-size: 30px; color: #9c9c9d; }
+  </style>
+  <div id="root" data-composition-id="s11" data-width="1920" data-height="1080">
+    <div id="s11-clip" class="clip" data-start="0" data-duration="11.6" data-layout-allow-overflow>
+      <div id="s11-in">
+        <div id="s11-stack">
+          <div id="s11-f0"><img src="assets/shots/s11-live.png" alt=""></div>
+        </div>
+        <div id="s11-card" style="position:absolute; inset:0; background:#040506">
+        <div id="s11x-c"><img src="assets/logo.svg" alt=""><h1>Float</h1><p>Being a solver should not take a million dollars.</p></div>
+        <div id="s11x-foot" class="mono">github.com/tomcode1000/float-reactive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s11-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s11-stack", { scale: 1 }, { scale: 1.015, duration: 11.55, ease: "none" }, 0);
+    tl.fromTo("#s11-card", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 4.4);
+    tl.fromTo("#s11x-c", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.4, ease: "power1.out" }, 4.70);
+    tl.fromTo("#s11x-foot", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.4, ease: "power1.out" }, 5.50);
+
+    window.__timelines["s11"] = tl;
+  </script>
+</template>

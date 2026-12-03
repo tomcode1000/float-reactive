@@ -1,0 +1,32 @@
+<template>
+  <style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
+    #s10-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
+    #s10-stack { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s10-f0 { position: absolute; inset: 0; }
+    #s10-f0 img { width: 1920px; height: 1080px; display: block; }
+    #s10-f1 { position: absolute; inset: 0; }
+    #s10-f1 img { width: 1920px; height: 1080px; display: block; }
+
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
+    <div id="s10-clip" class="clip" data-start="0" data-duration="12.5" data-layout-allow-overflow>
+      <div id="s10-in">
+        <div id="s10-stack">
+          <div id="s10-f0"><img src="assets/shots/s10-solvers.png" alt=""></div>
+          <div id="s10-f1"><img src="assets/shots/s10-github.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s10-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s10-stack", { scale: 1 }, { scale: 1.02, duration: 12.45, ease: "none" }, 0);
+    tl.fromTo("#s10-f1", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 6.40);
+
+    window.__timelines["s10"] = tl;
+  </script>
+</template>

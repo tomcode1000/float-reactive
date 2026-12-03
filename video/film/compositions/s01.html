@@ -1,0 +1,53 @@
+<template>
+  <style>
+@font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
+    #s01-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
+    #s01-grid { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 20%, rgba(4,63,150,0.38), rgba(6,18,37,0.12) 60%, transparent 85%); -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000, transparent); }
+    #s01-who { position: absolute; left: 260px; top: 180px; font-size: 30px; color: #9c9c9d; }
+    #s01-card { position: absolute; left: 260px; top: 240px; width: 1400px; background: #07080a; border-radius: 24px; overflow: hidden; box-shadow: rgba(255,255,255,0.05) 0 1px 0 0 inset, rgba(255,255,255,0.09) 0 0 0 1px, rgba(0,0,0,0.2) 0 -1px 0 0 inset; }
+    #s01-card .row { display: flex; justify-content: space-between; align-items: center; padding: 30px 44px; border-bottom: 1px solid #1d1e21; font-size: 34px; }
+    #s01-card .k { color: #9c9c9d; }
+    #s01-card h2 { font-size: 52px; font-weight: 500; padding: 40px 44px 30px; border-bottom: 1px solid #1d1e21; }
+    .chip { display: inline-flex; align-items: center; gap: 14px; }
+    .sq { width: 16px; height: 16px; border-radius: 99px; display: inline-block; }
+    #s01-btn { position: relative; margin: 34px 44px; width: 260px; height: 76px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #1b1c1e; font-size: 30px; font-weight: 500; }
+    #s01-btnfill { position: absolute; left: 44px; bottom: 34px; width: 260px; height: 76px; border-radius: 14px; background: #e6e6e6; }
+    #s01-status { position: absolute; right: 44px; bottom: 54px; font-size: 32px; color: #9c9c9d; }
+    #s01-done { position: absolute; right: 44px; bottom: 54px; font-size: 32px; color: #59d499; }
+    #s01-done b { color: #ffffff; font-weight: 500; margin-left: 18px; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="s01-clip" class="clip" data-start="0" data-duration="12.1" data-layout-allow-overflow>
+      <div id="s01-in">
+        <div id="s01-grid"></div>
+        <div id="s01-who" class="mono">Maya's shop, paying a supplier</div>
+        <div id="s01-card">
+          <h2>Pay supplier</h2>
+          <div class="row"><span class="k">Amount</span><span>2,000 USDC</span></div>
+          <div class="row"><span class="k">From</span><span class="chip"><i class="sq" style="background:#63a1ff"></i>Base</span></div>
+          <div class="row"><span class="k">To</span><span class="chip"><i class="sq" style="background:#ff72b6"></i>Unichain</span></div>
+          <div id="s01-btnfill"></div>
+          <div id="s01-btn"><span id="s01-btnlabel">Send</span></div>
+          <div id="s01-status" class="mono">Sending</div>
+          <div id="s01-done" class="mono">Received on Unichain<b>2 s</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-in", { opacity: 1 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
+    tl.set("#s01-btnfill", { opacity: 0 }, 0);
+    tl.set("#s01-status", { opacity: 0 }, 0);
+    tl.set("#s01-done", { opacity: 0 }, 0);
+    tl.to("#s01-btnfill", { opacity: 1, duration: 0.15 }, 5.6);
+    tl.to("#s01-btnlabel", { color: "#454647", duration: 0.15 }, 5.6);
+    tl.to("#s01-status", { opacity: 1, duration: 0.25 }, 5.8);
+    tl.to("#s01-status", { opacity: 0, duration: 0.2 }, 7.8);
+    tl.to("#s01-done", { opacity: 1, duration: 0.25 }, 7.85);
+    tl.fromTo("#s01-in", { scale: 1 }, { scale: 1.015, duration: 12.05, ease: "none" }, 0);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>
