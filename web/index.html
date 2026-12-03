@@ -3,140 +3,269 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Float · Solver Race</title>
-  <meta name="description" content="Float repays cross-chain intent solvers seconds after their fill, on the chain they choose, with a Reactive Omni contract." />
+  <title>Float: solver repayment in seconds</title>
+  <meta name="description" content="Float repays cross-chain solvers about two seconds after their fill, on the chain they choose, with one reactive contract on Reactive Omni." />
+  <meta name="theme-color" content="#070a13" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="wrap top-row">
-      <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Float</a>
+  <div class="frame">
+    <header class="nav">
+      <a class="brand" href="#top" aria-label="Float, top of page">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 13.5 C 8 13.5, 8 6.5, 15 6.5" fill="none" stroke="#22d3ee" stroke-width="1.6"/><rect x="13.5" y="5" width="3" height="3" fill="#ff4fa3"/></svg>
+        Float
+      </a>
       <nav>
         <a href="#race">Race</a>
+        <a href="#replay">A real loop</a>
         <a href="#how">How it works</a>
-        <a href="#live">Live loop</a>
         <a href="#proof">Proof</a>
-        <a href="https://github.com/tomcode1000/float-reactive">GitHub</a>
+        <a href="https://github.com/tomcode1000/float-reactive" class="gh">GitHub</a>
       </nav>
-    </div>
-  </header>
+      <span class="status"><span class="dot" aria-hidden="true"></span>Live on Base Sepolia, Unichain Sepolia and Reactive Lasna</span>
+    </header>
 
-  <main>
-    <section class="hero wrap">
-      <p class="eyebrow">Reactive Omni Buildathon · Every Second Counts</p>
-      <h1>Be a cross-chain solver with <em>$1,000</em>, not $1,000,000.</h1>
-      <p class="lede">
-        When you bridge, a solver pays you in seconds from its own pocket, then waits about
-        <strong>90 minutes</strong> to get your money back. Only the rich can afford that wait.
-        Float repays the solver <strong>seconds after its fill</strong>, on the chain it chooses,
-        with one reactive contract on Reactive Omni.
-      </p>
-      <div class="concentration" id="concentration">
-        <div class="conc-head">
-          <span>Who moves the money on Across today</span>
-          <span class="muted" id="conc-src">real orders, 2026-12-02</span>
-        </div>
-        <div class="bar-row"><span class="bar-label">Top solver</span><div class="bar"><div class="fill" id="bar-top"></div></div><span class="bar-val" id="val-top">–</span></div>
-        <div class="bar-row"><span class="bar-label">Top 3 solvers</span><div class="bar"><div class="fill" id="bar-top3"></div></div><span class="bar-val" id="val-top3">–</span></div>
-      </div>
-    </section>
-
-    <section class="race-section" id="race">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>The race</h2>
-          <p>Two solvers, the same bankroll, the same <strong>real Across order stream</strong>. Only the repayment rule differs.</p>
-        </div>
-
-        <div class="controls">
-          <div class="seg" role="group" aria-label="Bankroll">
-            <button data-bankroll="100">$100</button>
-            <button data-bankroll="1000" class="on">$1,000</button>
-            <button data-bankroll="10000">$10,000</button>
+    <main id="top">
+      <!-- Hero: the claim, and the loop itself running behind the numbers -->
+      <section class="band hero" aria-labelledby="h1">
+        <div class="band-label"><span><i>/</i> solver repayment, settled by Reactive</span><span class="hide-sm">Every Second Counts</span></div>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 id="h1">Be a solver with $1,000. <span class="spectrum">Not $1,000,000.</span></h1>
+            <p class="lede">
+              A solver pays you on the new chain in seconds, then waits about 90 minutes on Across to get its
+              money back. Only the rich can afford that wait. Float repays the solver about two seconds after
+              its fill, on the chain it chooses, from one contract on Reactive.
+            </p>
+            <div class="cta">
+              <a class="btn primary" href="#replay">Watch a real loop</a>
+              <a class="btn" href="#race">Run the race</a>
+            </div>
           </div>
-          <button class="play" id="play">Start race</button>
-          <span class="clock mono" id="clock">08:19:51 UTC</span>
+          <dl class="hero-stats">
+            <div>
+              <dt>Fill to repayment, live on testnet</dt>
+              <dd><span id="s-latency">2</span><small>s</small></dd>
+              <dd class="note" id="s-latency-note">median of 26 orders, 3 s at worst</dd>
+            </div>
+            <div>
+              <dt>Real Across orders a $1,000 solver can serve</dt>
+              <dd><span id="s-served">92</span><small>%</small></dd>
+              <dd class="note" id="s-served-note">45 orders under a 90-minute repayment, 743 with Float</dd>
+            </div>
+            <div>
+              <dt>User money lost to injected reorgs</dt>
+              <dd>$<span id="s-loss">0</span></dd>
+              <dd class="note" id="s-loss-note">175 reorgs in 50 runs; a design without checks lost $7,191</dd>
+            </div>
+          </dl>
         </div>
+        <div class="scene" aria-hidden="true">
+          <div class="scene-grid"></div>
+          <canvas id="hero-scene"></canvas>
+          <dl class="scene-tally"><dt>orders replayed</dt><dd><b id="t-orders">0</b></dd><dt>solvers repaid</dt><dd><b id="t-repaid">0</b></dd></dl>
+          <p class="scene-caption">Real Across orders from 2 December 2026, replayed six times faster. News of each deposit and fill travels up to Reactive; the repayment comes back down.</p>
+        </div>
+      </section>
 
+      <!-- The race: same bankroll, same real order stream, two repayment rules -->
+      <section class="band" id="race" aria-labelledby="race-h">
+        <div class="band-label"><span><i>/</i> the race</span><span class="hide-sm">804 real Across orders, 36.7 minutes, played 50 times faster</span></div>
+        <div class="section-head">
+          <h2 id="race-h">Same money, same orders. One gets paid back in 90 minutes, one in two seconds.</h2>
+          <div class="race-controls">
+            <div class="seg" role="group" aria-label="Bankroll">
+              <button data-bankroll="100">$100</button>
+              <button data-bankroll="1000" class="on">$1,000</button>
+              <button data-bankroll="10000">$10,000</button>
+            </div>
+            <button class="btn primary" id="play">Start the race</button>
+            <span class="mono faint" id="clock">08:19:51 UTC</span>
+          </div>
+        </div>
         <div class="lanes">
           <article class="lane slow" id="lane-slow">
-            <header>
-              <h3>Repaid after ~90 minutes</h3>
-              <span class="tag">simulated: Across's repayment cycle</span>
-            </header>
-            <div class="big"><span class="n" data-k="orders">0</span><span class="unit">orders served</span></div>
-            <div class="row"><span>Volume moved</span><span class="mono" data-k="volume">$0</span></div>
-            <div class="bankroll"><div class="free" data-k="free"></div></div>
-            <div class="row small"><span data-k="status">Ready</span><span class="mono" data-k="balance"></span></div>
+            <header><h3>Repaid after about 90 minutes</h3><span class="tag">modelled on Across's repayment cycle</span></header>
+            <p class="big"><span data-k="orders">0</span> orders served</p>
+            <div class="meter" aria-hidden="true"><div data-k="free"></div></div>
+            <dl class="lane-facts">
+              <div><dt>Volume moved</dt><dd data-k="volume">$0</dd></div>
+              <div><dt>Free to spend</dt><dd data-k="balance">$1,000</dd></div>
+            </dl>
+            <p class="lane-status" data-k="status">Waiting for the first order</p>
             <ol class="ticker" data-k="ticker"></ol>
           </article>
-
           <article class="lane fast" id="lane-fast">
-            <header>
-              <h3>Repaid by Float</h3>
-              <span class="tag accent" id="float-tag">3 s target</span>
-            </header>
-            <div class="big"><span class="n" data-k="orders">0</span><span class="unit">orders served</span></div>
-            <div class="row"><span>Volume moved</span><span class="mono" data-k="volume">$0</span></div>
-            <div class="bankroll"><div class="free" data-k="free"></div></div>
-            <div class="row small"><span data-k="status">Ready</span><span class="mono" data-k="balance"></span></div>
+            <header><h3>Repaid by Float</h3><span class="tag cyan" id="float-tag">2 s, measured on testnet</span></header>
+            <p class="big"><span data-k="orders">0</span> orders served</p>
+            <div class="meter" aria-hidden="true"><div data-k="free"></div></div>
+            <dl class="lane-facts">
+              <div><dt>Volume moved</dt><dd data-k="volume">$0</dd></div>
+              <div><dt>Free to spend</dt><dd data-k="balance">$1,000</dd></div>
+            </dl>
+            <p class="lane-status" data-k="status">Waiting for the first order</p>
             <ol class="ticker" data-k="ticker"></ol>
           </article>
         </div>
-        <p class="footnote">
-          <span id="race-n">804</span> real Across orders from 36.7 minutes on 2026-12-02, played 50x faster. Each solver serves every order it can afford at that moment.
-          The same replay, with its assumptions, is in <a href="https://github.com/tomcode1000/float-reactive/blob/main/docs/EVAL.md">EVAL.md</a>.
-        </p>
-      </div>
-    </section>
+        <p class="footnote">Each solver takes every order it can afford at that moment. Only the repayment delay differs. The same replay, with its assumptions, is in <a href="https://github.com/tomcode1000/float-reactive/blob/main/docs/EVAL.md">EVAL.md</a>.</p>
+      </section>
 
-    <section class="how wrap" id="how">
-      <div class="section-head">
-        <h2>How it works</h2>
-        <p>One reactive contract keeps the only ledger of escrow across both chains and makes every payment decision.</p>
-      </div>
-      <ol class="steps">
-        <li><span class="step-n">1</span><h3>User locks</h3><p>100 fUSD on Base Sepolia, asking for 99.95 on Unichain Sepolia.</p></li>
-        <li><span class="step-n">2</span><h3>Solver fills</h3><p>Pays the user on Unichain from its own balance and asks to be repaid on Unichain.</p></li>
-        <li><span class="step-n">3</span><h3>Reactive repays</h3><p>FloatHub on Lasna sees the fill and pays the solver on Unichain, from escrow flowing the other way. Seconds.</p></li>
-        <li><span class="step-n">4</span><h3>Checked again</h3><p>Once each chain is safe, both spokes confirm the deposit and the fill still exist. If not, the user is paid back first.</p></li>
-      </ol>
-    </section>
+      <!-- One real order, step by step, no wallet needed -->
+      <section class="band" id="replay" aria-labelledby="replay-h">
+        <div class="band-label"><span><i>/</i> a real loop</span><span class="hide-sm mono" id="replay-id"></span></div>
+        <div class="replay-grid">
+          <div class="replay-steps">
+            <h2 id="replay-h">One order, six transactions, three chains.</h2>
+            <p class="lede small">This happened on testnet. Step through it, or let it play; every step links to its transaction.</p>
+            <ol id="steps"></ol>
+            <div class="replay-controls">
+              <button class="btn primary" id="replay-play">Play</button>
+              <button class="btn" id="replay-prev" aria-label="Previous step">Back</button>
+              <button class="btn" id="replay-next" aria-label="Next step">Next</button>
+            </div>
+          </div>
+          <div class="replay-scene">
+            <div class="scene-grid"></div>
+            <canvas id="replay-scene" aria-label="Diagram of the current step"></canvas>
+            <div class="replay-clock"><span class="mono faint">seconds after the fill</span><span class="mono" id="replay-t">-</span></div>
+          </div>
+        </div>
+      </section>
 
-    <section class="live wrap" id="live">
-      <div class="section-head">
-        <h2>Live loop on testnet</h2>
-        <p id="live-sub">Fill on one chain → <code>react()</code> on Lasna → payout on the repay chain. Measured from block timestamps.</p>
-      </div>
-      <div class="stats" id="latency-stats"></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Order</th><th>Route</th><th>Fill → Reactive</th><th>Reactive → paid</th><th>Total</th><th>Repaid on</th><th>Transactions</th></tr></thead>
-          <tbody id="latency-rows"><tr><td colspan="7" class="muted">Waiting for the live run.</td></tr></tbody>
-        </table>
-      </div>
-      <p class="footnote" id="deploy-line"></p>
-    </section>
+      <!-- How it works: a diagram that draws itself as you read -->
+      <section class="band" id="how" aria-labelledby="how-h">
+        <div class="band-label"><span><i>/</i> how it works</span><span class="hide-sm">FloatSpoke on each chain, FloatHub on Reactive</span></div>
+        <div class="section-head">
+          <h2 id="how-h">The solver spends on one chain. Reactive pays it back there, from money moving the other way.</h2>
+        </div>
+        <div class="how-grid">
+          <svg class="how-svg" viewBox="0 0 640 360" role="img" aria-labelledby="how-svg-t">
+            <title id="how-svg-t">Base holds the user's deposit, the solver pays on Unichain, Reactive sees the fill and pays the solver back on Unichain</title>
+            <g class="draw" data-step="1">
+              <rect x="508" y="232" width="20" height="20" class="st base"/>
+              <text x="518" y="284" class="lbl base">Base</text>
+              <path d="M518 232 C 500 150, 380 92, 330 92" class="route base-r"/>
+            </g>
+            <g class="draw" data-step="2">
+              <rect x="112" y="232" width="20" height="20" class="st uni"/>
+              <text x="122" y="284" class="lbl uni">Unichain</text>
+              <path d="M122 242 l -46 0" class="route uni-r"/>
+              <text x="40" y="232" class="tiny">user</text>
+            </g>
+            <g class="draw" data-step="3">
+              <rect x="310" y="72" width="20" height="20" class="st lasna"/>
+              <text x="320" y="56" class="lbl lasna">Reactive</text>
+              <path d="M122 232 C 140 150, 260 92, 310 92" class="route uni-r"/>
+            </g>
+            <g class="draw" data-step="4">
+              <path d="M320 92 C 320 230, 220 300, 132 252" class="route lasna-r"/>
+              <text x="226" y="318" class="tiny">repaid on Unichain, about 2 s after the fill</text>
+            </g>
+            <g class="draw" data-step="5">
+              <path d="M330 82 C 420 40, 520 140, 528 232" class="route dash"/>
+              <path d="M310 82 C 220 40, 120 140, 112 232" class="route dash"/>
+              <text x="420" y="34" class="tiny">checked again once each chain is safe</text>
+            </g>
+          </svg>
+          <ol class="how-steps">
+            <li data-step="1"><b>The user locks money on Base.</b> 100 fUSD, asking for 99.95 on Unichain. The order's id is the hash of the whole order, so every contract agrees on it.</li>
+            <li data-step="2"><b>A solver pays the user on Unichain.</b> From its own balance, and it names the chain it wants to be repaid on: usually the one it just spent on.</li>
+            <li data-step="3"><b>Reactive sees the fill.</b> FloatHub's <code>react()</code> keeps the only ledger of escrow on both chains.</li>
+            <li data-step="4"><b>The solver is repaid where it spent.</b> From escrow of orders going the other way when there is enough, otherwise the rest from Base. Live median: 2 seconds.</li>
+            <li data-step="5"><b>Every fast repayment is checked again.</b> After each chain's measured safe delay, both chains are asked whether the deposit and the fill still exist. If a reorg removed the fill, the user is paid back first and the solver owes it.</li>
+          </ol>
+        </div>
+      </section>
 
-    <section class="proof wrap" id="proof">
-      <div class="section-head"><h2>Proof</h2><p>Every number here is a file in the repo you can re-run.</p></div>
-      <div class="cards">
-        <div class="card"><span class="k" id="p-tests">–</span><span class="l">tests passing, on every push</span></div>
-        <div class="card"><span class="k" id="p-loss">$0</span><span class="l" id="p-loss-l">user loss across injected reorgs</span></div>
-        <div class="card"><span class="k" id="p-naive">–</span><span class="l">wrong payments a design without checks would make on the same events</span></div>
-        <div class="card"><span class="k" id="p-net">–</span><span class="l">of real stablecoin orders repayable instantly on the chain the solver spent on</span></div>
-      </div>
-    </section>
-  </main>
+      <!-- Live numbers -->
+      <section class="band" id="live" aria-labelledby="live-h">
+        <div class="band-label"><span><i>/</i> live on testnet</span><span class="hide-sm">block timestamps, accurate to about a second</span></div>
+        <div class="section-head"><h2 id="live-h">Measured, not estimated.</h2></div>
+        <div class="numbers">
+          <div class="num"><span class="k" id="n-median">2 s</span><span class="l">median, fill to repayment</span></div>
+          <div class="num"><span class="k" id="n-p95">3 s</span><span class="l">slowest of 26 live orders</span></div>
+          <div class="num"><span class="k" id="n-chosen">79%</span><span class="l">repaid on the chain the solver asked for</span></div>
+          <div class="num"><span class="k" id="n-final">26 / 26</span><span class="l">confirmed final by live checks</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Route</th><th>Fill to repaid</th><th>Paid on</th><th>Transactions</th></tr></thead>
+            <tbody id="live-rows"></tbody>
+          </table>
+        </div>
+        <p class="footnote" id="deploy-line"></p>
+      </section>
 
-  <footer class="wrap foot">
-    <span>Float · MIT · Not affiliated with Reactive Network, Across, Uniswap, Base or Circle.</span>
-    <a href="https://github.com/tomcode1000/float-reactive">github.com/tomcode1000/float-reactive</a>
-  </footer>
+      <!-- Finality -->
+      <section class="band" id="finality" aria-labelledby="fin-h">
+        <div class="band-label"><span><i>/</i> when a chain changes its mind</span><span class="hide-sm">confirm or claw back</span></div>
+        <div class="fin-grid">
+          <div>
+            <h2 id="fin-h">Fast repayment is provisional. Users are paid back first.</h2>
+            <p class="lede small">Base and Unichain can undo recent blocks. So once each chain's measured safe delay has passed (57 s on Base, 11 minutes on Unichain), Reactive asks both chains again. If the fill vanished, the user is made whole from the reserve and the solver owes it, taken from its next repayments.</p>
+          </div>
+          <div class="versus">
+            <div class="vs-row">
+              <span class="vs-label">Float</span>
+              <span class="vs-bar ok" style="--w: 2%"></span>
+              <span class="vs-val">$0 lost</span>
+            </div>
+            <div class="vs-row">
+              <span class="vs-label">No checks</span>
+              <span class="vs-bar bad" style="--w: 100%"></span>
+              <span class="vs-val">$7,191 lost by users</span>
+            </div>
+            <p class="footnote">Same 50 random runs: 796 orders, 76 vanished fills, 99 vanished deposits. A design that pays on the first sight of a fill made 161 wrong payments.</p>
+          </div>
+        </div>
+      </section>
 
+      <!-- For solvers -->
+      <section class="band" id="solvers" aria-labelledby="sol-h">
+        <div class="band-label"><span><i>/</i> for solvers</span><span class="hide-sm">ERC-7683 resolver</span></div>
+        <div class="sol-grid">
+          <div>
+            <h2 id="sol-h">Any ERC-7683 solver can fill Float, without Float code.</h2>
+            <p class="lede small">FloatResolver turns each order into the standard's steps, variables and payments, and names what it cannot check. A generic executor filled seven live orders from that alone, each repaid to the address the solver chose.</p>
+            <pre class="cmd"><code>node scripts/solver-7683.js</code></pre>
+          </div>
+          <pre class="resolved" aria-label="What resolve() returns for a Float order"><code><span class="c">// FloatResolver.resolve(payload)</span>
+variables   PaymentRecipient
+step 0      Call fill(order, repayChain, repayTo)
+            on the destination spoke
+            spends amountOut, before the deadline
+            aborts on AlreadyFilled, DeadlinePassed
+payment 0   amountIn, about 3 s after step 0
+assumes     float.origin-escrow   <span class="c">checked on-chain</span>
+            float.netting
+            float.provisional-repayment
+            reactive.delivery</code></pre>
+        </div>
+      </section>
+
+      <!-- Proof -->
+      <section class="band" id="proof" aria-labelledby="proof-h">
+        <div class="band-label"><span><i>/</i> proof</span><span class="hide-sm">every number on this page is a file you can re-run</span></div>
+        <div class="proof-grid">
+          <a class="proof" href="https://github.com/tomcode1000/float-reactive/blob/main/docs/TESTS.md"><span class="k" id="p-tests">97</span><span class="l">tests, each linked to its line</span></a>
+          <a class="proof" href="https://github.com/tomcode1000/float-reactive/blob/main/docs/assets/coverage-summary.json"><span class="k" id="p-cov">100%</span><span class="l">of contract lines covered</span></a>
+          <a class="proof" href="https://github.com/tomcode1000/float-reactive/blob/main/docs/REFERENCES.md"><span class="k">435</span><span class="l">references, checked on every push</span></a>
+          <a class="proof" href="https://github.com/tomcode1000/float-reactive/tree/main/docs/runs"><span class="k">2,000</span><span class="l">real Across orders saved as evidence</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Float, MIT. Built for the Reactive Omni Buildathon. Not affiliated with Reactive Network, Across, Uniswap, Base or Circle.</span>
+      <a href="https://github.com/tomcode1000/float-reactive">github.com/tomcode1000/float-reactive</a>
+    </footer>
+  </div>
+
+  <script src="scene.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
