@@ -1,6 +1,8 @@
 """Generate the HyperFrames project for the Float demo film from the narration cue sheet and the shots.
-Picture rules (docs/VIDEO-SCRIPT.md): straight cuts or short crossfades on narration beats, at most one
-slow drift per shot, no punch-in zooms, no whooshes, text fades in over 250 ms. Run: python video/build_film.py"""
+Picture: real screens of the site at laptop size; the camera eases in on what the narration is about and
+back out; rings and labels mark the number being talked about; each scene settles in with a short scale-in.
+Sound: narration, a music bed ducked under it, and soft UI sounds on visible actions (Pixabay-licensed,
+from the HyperFrames media library). Run: python video/build_film.py"""
 
 import re
 from pathlib import Path
@@ -23,9 +25,21 @@ GRID = "background: radial-gradient(closest-side at 50% 20%, rgba(4,63,150,0.38)
 rows = re.findall(r"^\| (\d+) \| \w+ \| (\d+):([\d.]+) \| ([\d.]+)s \|", (V / "vo" / "cues.md").read_text(encoding="utf-8"), re.M)
 CUES = [(int(m) * 60 + float(s), float(d)) for _, m, s, d in rows]
 TOTAL = round(CUES[-1][0] + CUES[-1][1] + 3.0, 2)
-XF = 0.4
+XF = 0.6
 VO = 140.23  # length of assets/narration.mp3
 DRAWN = {"s01", "s02", "s03", "s04"}
+SFX_LEN = {"click-soft": 0.37, "pop": 0.72, "ping": 1.32, "chime": 2.5, "whoosh-short": 0.57}
+SFX = []  # (absolute time, name, volume)
+CUR = {"start": 0.0}
+# One small label per scene, top left: which part of the story this is.
+TAGS = {"s01": "One payment", "s02": "Who really paid", "s03": "The problem", "s04": "The result",
+        "s05": "What we built", "s06": "How it works", "s07": "Live on testnet", "s08": "What it changes",
+        "s09": "Is it safe", "s10": "Open, and proven", "s11": "Measured"}
+
+
+def sfx(t, name, vol=0.5):
+    """A sound at scene-local time t."""
+    SFX.append((round(CUR["start"] + t, 2), name, vol))
 STARTS = [0.0] + [round(st - XF, 2) for st, _ in CUES[1:]]
 ENDS = [round(STARTS[i + 1] + XF, 2) for i in range(len(STARTS) - 1)] + [TOTAL]
 
@@ -35,22 +49,30 @@ def wrap(sid, dur, css, body, tl):
     return f"""<template>
   <style>{FONTS}
     #root {{ position: absolute; inset: 0; overflow: hidden; background: {BG}; font-family: Inter, sans-serif; color: {INK}; }}
-    #{sid}-in {{ position: absolute; inset: 0; transform-origin: 50% 45%; }}
+    #{sid}-in {{ position: absolute; inset: 0; transform-origin: 50% 50%; }}
+    #{sid}-move {{ position: absolute; inset: 0; transform-origin: 50% 45%; }}
+    #{sid}-tag {{ position: absolute; right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 999px;
+      background: rgba(7,8,10,0.78); box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.4) 0 10px 30px; font-size: 28px; font-weight: 500; color: {INK}; z-index: 50; }}
+    #{sid}-tag i {{ width: 10px; height: 10px; border-radius: 99px; background: {LASNA}; box-shadow: 0 0 12px {LASNA}; }}
     .mono {{ font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }}
 {css}
   </style>
   <div id="root" data-composition-id="{sid}" data-width="1920" data-height="1080">
     <div id="{sid}-clip" class="clip" data-start="0" data-duration="{dur}" data-layout-allow-overflow>
       <div id="{sid}-in">
+        <div id="{sid}-move">
 {body}
+        </div>
+        <div id="{sid}-tag"><i></i><span>{TAGS[sid]}</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({{ paused: true }});
-    tl.fromTo("#{sid}-in", {{ opacity: {0 if sid != 's01' else 1} }}, {{ opacity: 1, duration: {XF}, ease: "sine.inOut" }}, 0);
+    tl.fromTo("#{sid}-in", {{ opacity: {0 if sid != 's01' else 1}, scale: {1 if sid == 's01' else 1.035} }}, {{ opacity: 1, scale: 1, duration: {XF}, ease: "power3.out" }}, 0);
+    tl.fromTo("#{sid}-tag", {{ opacity: 0, x: -16 }}, {{ opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }}, 0.5);
 {tl}
-{"" if sid not in DRAWN else f'    tl.fromTo("#{sid}-in", {{ scale: 1 }}, {{ scale: 1.015, duration: {dur - 0.05:.2f}, ease: "none" }}, 0);'}
+{"" if sid not in DRAWN else f'    tl.fromTo("#{sid}-move", {{ scale: 1 }}, {{ scale: 1.03, duration: {dur - 0.05:.2f}, ease: "none" }}, 0);'}
     window.__timelines["{sid}"] = tl;
   </script>
 </template>
@@ -61,10 +83,21 @@ def fade(sel, at, d=0.25, y=0):
     return f'    tl.fromTo("{sel}", {{ opacity: 0, y: {y} }}, {{ opacity: 1, y: 0, duration: {d}, ease: "power1.out" }}, {at:.2f});'
 
 
-def shots(sid, dur, frames, drift=0.02):
-    """A sequence of full-frame stills, each crossfading over the last, the whole set drifting slowly."""
-    css = f"    #{sid}-stack {{ position: absolute; inset: 0; transform-origin: 50% 45%; }}\n"
-    body, tl = [f'        <div id="{sid}-stack">'], []
+def shots(sid, dur, frames, drift=0.012, cam=(), marks=(), chips=()):
+    """Full-frame stills crossfading in turn. cam: (t, cx, cy, scale[, d]) eases the camera so (cx, cy) of the
+    1920 x 1080 shot sits in the centre at that zoom (scale 1 = the whole shot). marks: rings with an optional
+    label, drawn in shot coordinates so they move with the camera: dict(t, x, y, w, h, label, color, out).
+    chips: captions fixed to the screen, bottom left: (t_in, t_out, text, color)."""
+    css = f"""    #{sid}-drift {{ position: absolute; inset: 0; transform-origin: 50% 50%; }}
+    #{sid}-stack {{ position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }}
+    .ring {{ position: absolute; border-radius: 16px; border: 3px solid var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent), 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }}
+    .ring.below b {{ bottom: auto; top: calc(100% + 14px); }}
+    .ring b {{ position: absolute; left: -3px; bottom: calc(100% + 14px); white-space: nowrap; padding: 10px 18px; border-radius: 10px; background: var(--c); color: #040506; font-size: 30px; font-weight: 700; }}
+    .chip {{ position: absolute; left: 96px; bottom: 72px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 14px; background: rgba(7,8,10,0.86);
+      box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.45) 0 12px 30px; font-size: 30px; font-weight: 500; color: #fff; z-index: 40; }}
+    .chip i {{ width: 12px; height: 12px; border-radius: 99px; background: var(--c); box-shadow: 0 0 12px var(--c); }}
+"""
+    body, tl = [f'        <div id="{sid}-drift"><div id="{sid}-stack">'], []
     for k, (img, at, kind) in enumerate(frames):
         fid = f"{sid}-f{k}"
         if kind == "explorer":
@@ -75,9 +108,30 @@ def shots(sid, dur, frames, drift=0.02):
             css += f"    #{fid} {{ position: absolute; inset: 0; }}\n    #{fid} img {{ width: 1920px; height: 1080px; display: block; }}\n"
             body.append(f'          <div id="{fid}"><img src="assets/shots/{img}.png" alt=""></div>')
         if k > 0:
-            tl.append(f'    tl.fromTo("#{fid}", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.3, ease: "sine.inOut" }}, {at:.2f});')
-    body.append("        </div>")
-    tl.insert(0, f'    tl.fromTo("#{sid}-stack", {{ scale: 1 }}, {{ scale: {1 + drift}, duration: {dur - 0.05:.2f}, ease: "none" }}, 0);')
+            tl.append(f'    tl.fromTo("#{fid}", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.35, ease: "sine.inOut" }}, {at:.2f});')
+    for k, m in enumerate(marks):
+        mid, c = f"{sid}-m{k}", m.get("color", LASNA)
+        lab = f"<b>{m['label']}</b>" if m.get("label") else ""
+        body.append(f'          <div id="{mid}" class="ring{' below' if m.get('below') else ''}" style="--c:{c}; left:{m["x"]}px; top:{m["y"]}px; width:{m["w"]}px; height:{m["h"]}px">{lab}</div>')
+        tl.append(f'    tl.fromTo("#{mid}", {{ opacity: 0, scale: 1.08 }}, {{ opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }}, {m["t"]:.2f});')
+        if m.get("out"):
+            tl.append(f'    tl.to("#{mid}", {{ opacity: 0, duration: 0.3 }}, {m["out"]:.2f});')
+        else:
+            tl.append(f'    tl.set("#{mid}", {{ opacity: 1 }}, {dur - 0.05:.2f});')
+        sfx(m["t"], "pop", 0.35)
+    body.append("        </div></div>")
+    for k, (t_in, t_out, text, c) in enumerate(chips):
+        cid = f"{sid}-c{k}"
+        body.append(f'        <div id="{cid}" class="chip" style="--c:{c}"><i></i><span>{text}</span></div>')
+        tl.append(f'    tl.fromTo("#{cid}", {{ opacity: 0, y: 14 }}, {{ opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }}, {t_in:.2f});')
+        tl.append(f'    tl.to("#{cid}", {{ opacity: 0, duration: 0.25 }}, {t_out:.2f});')
+    tl.insert(0, f'    tl.fromTo("#{sid}-drift", {{ scale: 1 }}, {{ scale: {1 + drift}, duration: {dur - 0.05:.2f}, ease: "none" }}, 0);')
+    for c in cam:
+        t, cx, cy, sc = c[:4]
+        d = c[4] if len(c) > 4 else 1.2
+        x = min(0, max(1920 - 1920 * sc, 960 - cx * sc))
+        y = min(0, max(1080 - 1080 * sc, 540 - cy * sc))
+        tl.append(f'    tl.to("#{sid}-stack", {{ x: {x:.1f}, y: {y:.1f}, scale: {sc}, duration: {d}, ease: "power2.inOut" }}, {t:.2f});')
     return css, "\n".join(body), "\n".join(tl)
 
 
@@ -117,6 +171,8 @@ def s01(sid, dur):
         f'    tl.to("#{sid}-status", {{ opacity: 0, duration: 0.2 }}, 7.8);',
         f'    tl.to("#{sid}-done", {{ opacity: 1, duration: 0.25 }}, 7.85);',
     ])
+    sfx(5.6, "click-soft", 0.7)
+    sfx(7.85, "ping", 0.35)
     return css, body, tl
 
 
@@ -144,6 +200,8 @@ def s02(sid, dur):
         f'    tl.to("#{sid}-supplier", {{ opacity: 1, duration: 0.3 }}, 4.6);',
         f'    tl.to("#{sid}-lock", {{ opacity: 1, duration: 0.3 }}, 7.4);',
     ])
+    for t in (2.6, 4.6, 7.4):
+        sfx(t, "pop", 0.3)
     return css, body, tl
 
 
@@ -189,6 +247,7 @@ def s04(sid, dur):
         body.append(f'        <div class="r" id="{sid}-r{k}" style="top:{330 + k * 130}px"><span class="l">{label}</span><div><div class="b" id="{sid}-b{k}" style="width:{share * 100:.1f}%; background:{col}"></div></div><span class="v">{round(share * 100)}%</span></div>')
         tl.append(fade(f"#{sid}-r{k}", at - 0.3))
         tl.append(f'    tl.fromTo("#{sid}-b{k}", {{ scaleX: 0 }}, {{ scaleX: 1, duration: 0.9, ease: "power2.out" }}, {at:.2f});')
+        sfx(at, "click-soft", 0.5)
     body.append(f'        <div id="{sid}-foot">Fewer competitors. Worse prices for everyone else.</div>')
     tl.append(fade(f"#{sid}-foot", 9.4, 0.3))
     return css, "\n".join(body), "\n".join(tl)
@@ -207,7 +266,10 @@ def logo_card(sid, dur, line, at=0.3, foot=None):
 
 
 def s05(sid, dur):
-    css, body, tl = shots(sid, dur, [("s05-hero", 0, "site")], drift=0.025)
+    css, body, tl = shots(sid, dur, [("s05-hero", 0, "site")], drift=0.01,
+                          cam=[(1.4, 1300, 640, 1.25), (5.6, 1240, 400, 1.4), (8.2, 960, 540, 1, 0.8)],
+                          marks=[dict(t=3.4, x=930, y=830, w=300, h=180, label="2 s, live median", color=SAFE, out=5.4)])
+    sfx(9.0, "chime", 0.3)
     c2, b2, t2 = logo_card(f"{sid}x", dur, "Solvers, repaid in about 2 seconds, on the chain they choose.")
     body += f'\n        <div id="{sid}-card" style="position:absolute; inset:0; background:{BG}">\n{b2}\n        </div>'
     tl += f'\n    tl.fromTo("#{sid}-card", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.4, ease: "sine.inOut" }}, 9.0);\n' + t2.replace("0.30)", "9.30)").replace("1.10)", "10.10)")
@@ -215,7 +277,10 @@ def s05(sid, dur):
 
 
 def s11(sid, dur):
-    css, body, tl = shots(sid, dur, [("s11-live", 0, "site")], drift=0.015)
+    css, body, tl = shots(sid, dur, [("s11-live", 0, "site")], drift=0.01,
+                          cam=[(0.6, 330, 300, 1.6)],
+                          marks=[dict(t=1.5, x=110, y=190, w=420, h=192, label="85 live orders", color=SAFE, below=True)])
+    sfx(4.4, "chime", 0.35)
     c2, b2, t2 = logo_card(f"{sid}x", dur, "Being a solver should not take a million dollars.", foot="github.com/tomcode1000/float-reactive")
     body += f'\n        <div id="{sid}-card" style="position:absolute; inset:0; background:{BG}">\n{b2}\n        </div>'
     tl += f'\n    tl.fromTo("#{sid}-card", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.5, ease: "sine.inOut" }}, 4.4);\n' + t2.replace("0.30)", "4.70)").replace("1.10)", "5.50)")
@@ -229,11 +294,27 @@ SCENES = [
     s03,
     s04,
     s05,
-    lambda sid, d: shots(sid, d, [("s06-how1", 0, "site"), ("s06-how2", 3.1, "site"), ("s06-how3", 6.2, "site"), ("s06-how4", 9.0, "site")]),
-    lambda sid, d: shots(sid, d, [("s07-replay1", 0, "site"), ("s07-tx1-base", 2.1, "explorer"), ("s07-tx2-uni", 3.9, "explorer"), ("s07-tx3-lasna", 5.6, "site"), ("s07-replay4", 7.5, "site"), ("s07-replay6", 10.3, "site")], drift=0.01),
-    lambda sid, d: shots(sid, d, [("s08-race1", 0, "site"), ("s08-race2", 5.2, "site"), ("s08-race3", 9.8, "site")], drift=0.012),
-    lambda sid, d: shots(sid, d, [("s09-final", 0, "site")], drift=0.03),
-    lambda sid, d: shots(sid, d, [("s10-solvers", 0, "site"), ("s10-github", 6.4, "site")], drift=0.02),
+    lambda sid, d: shots(sid, d, [("s06-how1", 0, "site"), ("s06-how2", 3.1, "site"), ("s06-how3", 6.2, "site"), ("s06-how4", 9.0, "site")],
+                         cam=[(0.7, 560, 694, 1.4), (9.0, 900, 640, 1.12)],
+                         chips=[(0.9, 3.0, "1 · the user locks money on Base", BASE), (3.2, 6.1, "2 · a solver pays them on Unichain", UNI),
+                                (6.3, 8.9, "3 · Reactive sees the fill", LASNA), (9.1, d - 0.3, "4 · the solver is repaid where it spent", SAFE)]),
+    lambda sid, d: shots(sid, d, [("s07-replay1", 0, "site"), ("s07-tx1-base", 2.1, "explorer"), ("s07-tx2-uni", 3.9, "explorer"), ("s07-tx3-lasna", 5.6, "site"), ("s07-replay4", 7.5, "site"), ("s07-replay6", 10.3, "site")], drift=0.006,
+                         cam=[(0.5, 490, 450, 1.3, 1.0), (1.6, 960, 540, 1, 0.45), (7.8, 1500, 880, 1.6), (10.1, 490, 450, 1.35)],
+                         marks=[dict(t=8.2, x=1610, y=945, w=200, h=95, label="Paid 2 s after fill", color=SAFE, out=10.25),
+                                dict(t=10.9, x=145, y=582, w=690, h=56, label="Final: checked on both chains", color=SAFE)],
+                         chips=[(2.2, 3.85, "Deposit · Base Sepolia", BASE), (4.0, 5.55, "Fill · Unichain Sepolia", UNI), (5.7, 7.45, "Decision · Reactive Lasna", LASNA)]),
+    lambda sid, d: shots(sid, d, [("s08-race1", 0, "site"), ("s08-race2", 5.2, "site"), ("s08-race3", 9.8, "site")],
+                         cam=[(1.0, 900, 700, 1.15)],
+                         marks=[dict(t=10.2, x=130, y=520, w=220, h=150, label="45 orders", color=CAUTION, below=True),
+                                dict(t=11.8, x=985, y=520, w=330, h=150, label="743 orders", color=LASNA, below=True)]),
+    lambda sid, d: shots(sid, d, [("s09-final", 0, "site")], drift=0.006,
+                         cam=[(2.6, 540, 460, 1.35), (10.6, 1360, 300, 1.6)],
+                         marks=[dict(t=10.9, x=995, y=296, w=760, h=60, label="No checks: $7,191 lost", color=CAUTION, out=12.6),
+                                dict(t=12.8, x=995, y=232, w=760, h=60, label="Float: $0 lost, 175 reorgs", color=SAFE)]),
+    lambda sid, d: shots(sid, d, [("s10-solvers", 0, "site"), ("s10-github", 6.4, "site")], drift=0.008,
+                         cam=[(0.8, 1300, 330, 1.45), (6.0, 960, 540, 1, 0.4)],
+                         marks=[dict(t=2.2, x=1110, y=205, w=450, h=44, label="Standard ERC-7683 steps", color=LASNA, out=5.9, below=True)],
+                         chips=[(6.7, 8.2, "github.com/tomcode1000/float-reactive", MIST), (8.3, d - 0.3, "9 contracts verified · 97 tests · audit", SAFE)]),
     s11,
 ]
 assert len(SCENES) == len(CUES), (len(SCENES), len(CUES))
@@ -243,10 +324,16 @@ for i, build in enumerate(SCENES, start=1):
     sid = f"s{i:02d}"
     start, end = STARTS[i - 1], ENDS[i - 1]
     dur = round(end - start, 2)
+    CUR["start"] = start
+    if i > 1:
+        sfx(0.0, "whoosh-short", 0.22)
     css, body, tl = build(sid, dur)
     (FILM / "compositions" / f"{sid}.html").write_text(wrap(sid, dur, css, body, tl), encoding="utf-8")
     hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{start}" data-duration="{dur}" data-track-index="{1 + (i % 2)}" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: {i}"></div>')
 
+SFX_TAGS = "\n".join(
+    f'      <audio id="sfx{k}" class="clip" src="assets/sfx/{n}.mp3" data-start="{t}" data-duration="{SFX_LEN[n]}" data-track-index="{12 + k % 2}" data-volume="{v}"></audio>'
+    for k, (t, n, v) in enumerate(sorted(SFX)))
 index = f"""<!doctype html>
 <html lang="en">
   <head>
@@ -262,7 +349,8 @@ index = f"""<!doctype html>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="1920" data-height="1080">
 {chr(10).join(hosts)}
       <audio id="vo" class="clip" src="assets/narration.mp3" data-start="0" data-duration="{VO}" data-track-index="10" data-volume="1"></audio>
-      <audio id="music" class="clip" src="assets/music.mp3" data-start="0" data-duration="{TOTAL}" data-track-index="11" data-volume="0.22" data-fade-in="2" data-fade-out="3"></audio>
+      <audio id="music" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="{TOTAL}" data-track-index="11" data-volume="1" data-fade-in="1.5" data-fade-out="3"></audio>
+{SFX_TAGS}
     </div>
     <script>
       window.__timelines = window.__timelines || {{}};
@@ -272,4 +360,4 @@ index = f"""<!doctype html>
 </html>
 """
 (FILM / "index.html").write_text(index, encoding="utf-8")
-print(f"{len(SCENES)} scenes, {TOTAL}s")
+print(f"{len(SCENES)} scenes, {TOTAL}s, {len(SFX)} sounds")
