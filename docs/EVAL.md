@@ -108,3 +108,6 @@ Lasna -> `Paid` on the repay chain. 19 live orders (real Across orders touching 
 measured safe head, see the correction in the README; delays since raised [[M5]](REFERENCES.md#m5)). Lasna's clock
 runs ~1 s behind the L2s, so per-leg splits carry ~1 s of skew; the end-to-end number compares two L2 clocks.
 Raw: [`runs/latency-2026-12-02.json`](runs/latency-2026-12-02.json), [`runs/latency-summary.json`](runs/latency-summary.json).
+
+**Benchmark, 2026-12-03** [[M13]](REFERENCES.md#m13): 59 orders, on-chain 1 s median / 3 s max; wall clock (fill submitted →
+repayment seen, 400 ms polling) 3.6 s median / 7.5 s p95; 95% repaid on the chosen chain.

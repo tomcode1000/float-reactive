@@ -66,7 +66,7 @@ Float is infrastructure: contracts plus an open solver bot. Nobody "uses Float" 
 | The fuzz test found a real bug (refunding a deposit a reorg had removed); fixed with a regression test | commit `Fix: check the deposit still exists before refunding an expired order`; tests under "refunds are checked too" |
 | A refund can never race a fill | Spoke refuses fills after the deadline; hub refunds only after deadline + grace + an escrow check. Test `accepts a fill exactly at the deadline and refuses one a second later` |
 | Callbacks only come from the hub, through Reactive's proxy | `onlyServiceProvider` + `onlyCallbackSender` on every callback; tests `rejects a payout called directly by anyone`, `...from a reactive contract that is not the hub` |
-| Full loop live on testnet: **fill → repaid in 2 s median, 3 s p95** over 19 orders; 79% repaid on the chosen chain; all 19 confirmed final by live checks | [Live on testnet](#live-on-testnet), [per-order record with tx links](docs/runs/latency-2026-12-02.json) |
+| Full loop live on testnet: **85 orders, fill → repaid 2 s median and 3 s worst on-chain; 3.6 s median by wall clock** [[M13]](docs/REFERENCES.md#m13); first run of 19 orders: 79% repaid on the chosen chain; all 19 confirmed final by live checks | [Live on testnet](#live-on-testnet), [per-order record with tx links](docs/runs/latency-2026-12-02.json) |
 | 97 tests, every one listed and linked to its line; contracts at 100% line, 100% function, 87% branch coverage; CI and CodeQL on every push; every `react()` proven under Reactive's 900,000-gas cap | [docs/TESTS.md](docs/TESTS.md), [test summary](docs/assets/test-summary.json), [coverage summary](docs/assets/coverage-summary.json), [CI](.github/workflows/ci.yml), [CodeQL](.github/workflows/codeql.yml) |
 
 | **Any ERC-7683 solver can fill Float orders**: `FloatResolver` returns each order as the standard's steps, variables, payments and named assumptions; a generic executor with no Float code filled 7 live orders from that output alone, each repaid to the solver's chosen address in 2 s median | [docs/ERC7683.md](docs/ERC7683.md) [[R6]](docs/REFERENCES.md#r6) [[C14]](docs/REFERENCES.md#c14) [[C15]](docs/REFERENCES.md#c15) [[M11]](docs/REFERENCES.md#m11) |
@@ -248,6 +248,16 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 - **Cost:** about 0.08 lREACT of reactive transactions per order, plus ~0.02 per Cron100 tick [[M10]](docs/REFERENCES.md#m10) [[R9]](docs/REFERENCES.md#r9) [[M5]](docs/REFERENCES.md#m5).
 - **Clock note:** each chain keeps its own clock and Lasna's runs about a second behind the L2s, so the per-leg split can read 0 or -1 s; the fill → repaid number compares two L2 clocks and is the reliable one. Deposit → fill times (median 11 s) are our single-threaded demo solver, not Float.
 - The first-ever loop is kept separately: [`2026-12-02-first-live-loop.json`](docs/runs/2026-12-02-first-live-loop.json).
+
+**Benchmark** [[M13]](docs/REFERENCES.md#m13): 59 more real Across orders on 2026-12-03, measured two ways:
+
+| | Median | p95 | Max |
+|---|---|---|---|
+| On-chain: fill block → repayment block | **1 s** | 3 s | 3 s |
+| Wall clock: fill submitted → repayment seen | **3.6 s** | 7.5 s | 8.3 s |
+
+95% repaid on the chain the solver asked for. The wall-clock figure adds the fill's own confirmation and public-RPC polling
+(every 400 ms); it is what a solver actually waits. **85 live orders in all, 2 s median and 3 s worst on-chain.**
 
 **ERC-7683 upgrade** [[M8]](docs/REFERENCES.md#m8): new spokes with `fill(order, repayChain, repayTo)` and a `FloatResolver` on each chain, on the same hub
 (the first spokes are kept on record under `previous` in [`deployments/testnet.json`](deployments/testnet.json)):
