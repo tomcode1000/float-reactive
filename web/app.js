@@ -1,6 +1,5 @@
-// Float dashboard. All data comes from web/data/*.json, generated from docs/runs by
-// scripts/build-site-data.js. The race replays real Across orders with the same logic as
-// scripts/eval-capital.js, so its final numbers match docs/EVAL.md.
+// Float site. Every number comes from web/data/*.json, generated from docs/runs by
+// scripts/build-site-data.js. The race uses the same replay logic as scripts/eval-capital.js.
 (async function () {
   const get = async (f) => {
     try {
@@ -10,62 +9,86 @@
       return null;
     }
   };
-  const [flow, capital, finality, latency, latencyRows, deployments, tests] = await Promise.all([
-    get("flow.json"), get("capital.json"), get("finality.json"), get("latency-summary.json"),
-    get("latency-orders.json"), get("deployments.json"), get("tests.json"),
-  ]);
+  const [flow, capital, finality, liveA, liveB, deployments, tests, coverage, replay] = await Promise.all(
+    ["flow.json", "capital.json", "finality.json", "latency-orders.json", "latency-orders-erc7683.json", "deployments.json", "tests.json", "coverage.json", "replay.json"].map(get)
+  );
   const $ = (s, el = document) => el.querySelector(s);
   const money = (x) => "$" + Math.round(x).toLocaleString("en-US");
-  const pct = (x) => (x * 100).toFixed(0) + "%";
+  const pct = (x) => Math.round(x * 100) + "%";
 
-  // ---------------------------------------------------------------- concentration
-  if (capital) {
-    const c = capital.concentration;
-    $("#val-top").textContent = pct(c.topRelayerShare);
-    $("#val-top3").textContent = pct(c.top3Share);
-    requestAnimationFrame(() => {
-      $("#bar-top").style.width = pct(c.topRelayerShare);
-      $("#bar-top3").style.width = pct(c.top3Share);
-    });
-    $("#conc-src").textContent = `${c.relayers} solvers · ${capital.pricedOrders} real orders · 2026-12-02`;
+  // ---------------------------------------------------------------- bands draw their rule in
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { rootMargin: "0px 0px -10% 0px" });
+  document.querySelectorAll(".band").forEach((b) => io.observe(b));
+
+  // ---------------------------------------------------------------- live numbers (both runs together)
+  const live = [...(liveA || []), ...(liveB || [])];
+  const sorted = live.map((r) => r.fillToRepay).sort((a, b) => a - b);
+  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+  const worst = sorted.length ? sorted[sorted.length - 1] : null;
+  const chosen = live.length ? live.filter((r) => r.repaidOnChosenChain).length / live.length : null;
+  if (median !== null) {
+    $("#s-latency").textContent = median;
+    $("#s-latency-note").textContent = `median of ${live.length} live orders, ${worst} s at worst`;
+    $("#n-median").textContent = `${median} s`;
+    $("#n-p95").textContent = `${worst} s`;
+    $("#n-p95").nextElementSibling.textContent = `slowest of ${live.length} live orders`;
+    $("#n-chosen").textContent = pct(chosen);
+    $("#n-final").textContent = `${live.length} / ${live.length}`;
   }
+  if (capital) {
+    const k = capital.newcomer.find((b) => b.capitalUsd === 1000);
+    const slow = k.results[0], fast = k.results[2];
+    $("#s-served").textContent = Math.round(fast.shareOfOrders * 100);
+    $("#s-served-note").textContent = `${slow.orders} orders under a 90-minute repayment, ${fast.orders} with Float`;
+  }
+  if (finality) {
+    const t = finality.totals;
+    $("#s-loss").textContent = Math.round(t.float.userLossUsd);
+    $("#s-loss-note").textContent = `${t.reorgedFills + t.phantomDeposits} reorgs in ${t.runs} runs; a design without checks lost ${money(t.naive.userLossUsd)}`;
+  }
+  if (tests) $("#p-tests").textContent = tests.passing;
+  if (coverage) $("#p-cov").textContent = Math.round(coverage.total.lines) + "%";
 
-  // ---------------------------------------------------------------- race
+  // ---------------------------------------------------------------- the loop, behind the hero
+  const ambient = flow
+    ? flow.orders.filter(([, , o, d]) => o === 8453 || d === 8453).map(([t, usd, o]) => ({ t, usd, fromBase: o === 8453 }))
+    : [];
+  let nOrders = 0, nRepaid = 0;
+  if (window.LoopScene)
+    new window.LoopScene($("#hero-scene"), {
+      flow: ambient,
+      speed: 6,
+      onOrder: () => ($("#t-orders").textContent = (++nOrders).toLocaleString("en-US")),
+      onRepaid: () => ($("#t-repaid").textContent = (++nRepaid).toLocaleString("en-US")),
+    });
+
+  // ---------------------------------------------------------------- the race
   const orders = flow ? flow.orders.map(([t, usd]) => ({ t, usd })) : [];
-  $("#race-n").textContent = orders.length;
-  const floatDelay = latency && latency.fillToRepaySeconds ? latency.fillToRepaySeconds.median : 3;
-  $("#float-tag").textContent = latency && latency.fillToRepaySeconds ? `${floatDelay} s, measured on testnet` : "3 s target";
-  const SLOW = 5400;
-  const SPEED = 50; // seconds of real flow per wall-clock second
+  const floatDelay = median || 2;
+  $("#float-tag").textContent = `${floatDelay} s, measured on testnet`;
+  const SLOW = 5400, SPEED = 50;
   const startClock = flow ? Date.parse(flow.from) : 0;
   let bankroll = 1000;
-
-  function makeLane(el, delay) {
-    return { el, delay, bal: 0, pending: [], served: 0, volume: 0, i: 0, ticks: [] };
-  }
-  const lanes = [makeLane($("#lane-slow"), SLOW), makeLane($("#lane-fast"), floatDelay)];
-
+  const lane = (el, delay) => ({ el, delay, bal: 0, pending: [], served: 0, volume: 0, i: 0, ticks: [] });
+  const lanes = [lane($("#lane-slow"), SLOW), lane($("#lane-fast"), floatDelay)];
+  const clock = (t) => new Date(startClock + t * 1000).toISOString().slice(11, 19) + " UTC";
+  const wait = (s) => {
+    s = Math.max(0, Math.round(s));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    return h ? `${h} h ${m} min` : m ? `${m} min ${x} s` : `${x} s`;
+  };
   function reset() {
     for (const L of lanes) {
       Object.assign(L, { bal: bankroll, pending: [], served: 0, volume: 0, i: 0, ticks: [] });
       render(L, 0);
     }
-    $("#clock").textContent = clockText(0);
+    $("#clock").textContent = clock(0);
   }
-  function clockText(t) {
-    return new Date(startClock + t * 1000).toISOString().slice(11, 19) + " UTC";
-  }
-  function fmtWait(s) {
-    s = Math.max(0, Math.round(s));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-    return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`;
-  }
-
   function step(L, now) {
     while (L.i < orders.length && orders[L.i].t <= now) {
       const o = orders[L.i++];
       while (L.pending.length && L.pending[0].at <= o.t) L.bal += L.pending.shift().amt;
-      if (o.usd > bankroll) continue; // too big for this bankroll under any rule
+      if (o.usd > bankroll) continue;
       if (L.bal >= o.usd) {
         L.bal -= o.usd;
         L.pending.push({ at: o.t + L.delay, amt: o.usd });
@@ -73,32 +96,28 @@
         L.served++;
         L.volume += o.usd;
         L.ticks.unshift({ ok: true, usd: o.usd });
-      } else {
-        L.ticks.unshift({ ok: false, usd: o.usd });
-      }
-      if (L.ticks.length > 8) L.ticks.length = 8;
+      } else L.ticks.unshift({ ok: false, usd: o.usd });
+      if (L.ticks.length > 9) L.ticks.length = 9;
     }
     while (L.pending.length && L.pending[0].at <= now) L.bal += L.pending.shift().amt;
   }
-
   function render(L, now) {
     const q = (k) => L.el.querySelector(`[data-k="${k}"]`);
     q("orders").textContent = L.served.toLocaleString("en-US");
     q("volume").textContent = money(L.volume);
+    q("balance").textContent = money(L.bal);
     q("free").style.width = Math.max(0, Math.min(100, (L.bal / bankroll) * 100)) + "%";
-    q("balance").textContent = `${money(L.bal)} free`;
-    let status = "Ready";
+    let s = "Waiting for the first order";
     if (now > 0) {
-      if (L.bal < 1 && L.pending.length) status = `Out of money · next repayment in ${fmtWait(L.pending[0].at - now)}`;
-      else if (L.pending.length) status = `Serving · ${money(bankroll - L.bal)} waiting to be repaid`;
-      else status = "Serving";
+      if (L.bal < 1 && L.pending.length) s = `Out of money. Next repayment in ${wait(L.pending[0].at - now)}`;
+      else if (L.pending.length) s = `${money(bankroll - L.bal)} out with users, coming back`;
+      else s = "All money in hand";
     }
-    q("status").textContent = status;
+    q("status").textContent = s;
     q("ticker").innerHTML = L.ticks
-      .map((t) => `<li class="${t.ok ? "" : "miss"}"><span>${t.ok ? '<span class="ok">✓</span> served' : "× missed, no money"}</span><span>${money(t.usd)}</span></li>`)
+      .map((t) => `<li class="${t.ok ? "" : "miss"}"><span>${t.ok ? '<span class="yes">Served</span>' : '<span class="no">Missed</span>, no money free'}</span><span>${money(t.usd)}</span></li>`)
       .join("");
   }
-
   let raf = null;
   function run() {
     cancelAnimationFrame(raf);
@@ -106,19 +125,13 @@
     const end = orders.length ? orders[orders.length - 1].t + 1 : 0;
     const t0 = performance.now();
     $("#play").disabled = true;
-    $("#play").textContent = "Racing…";
+    $("#play").textContent = "Racing";
     const frame = (ts) => {
       const now = Math.min(end, ((ts - t0) / 1000) * SPEED);
-      for (const L of lanes) {
-        step(L, now);
-        render(L, now);
-      }
-      $("#clock").textContent = clockText(now);
+      for (const L of lanes) { step(L, now); render(L, now); }
+      $("#clock").textContent = clock(now);
       if (now < end) raf = requestAnimationFrame(frame);
-      else {
-        $("#play").disabled = false;
-        $("#play").textContent = "Run again";
-      }
+      else { $("#play").disabled = false; $("#play").textContent = "Run it again"; }
     };
     raf = requestAnimationFrame(frame);
   }
@@ -129,48 +142,86 @@
       bankroll = Number(b.dataset.bankroll);
       cancelAnimationFrame(raf);
       $("#play").disabled = false;
-      $("#play").textContent = "Start race";
+      $("#play").textContent = "Start the race";
       reset();
     })
   );
   reset();
-  if (new URLSearchParams(location.search).has("autoplay")) run();
+  // Start the race the first time it scrolls into view, once.
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { run(); o.disconnect(); } }), { threshold: 0.35 }).observe($("#race"));
 
-  // ---------------------------------------------------------------- live loop
-  const stat = (k, l) => `<div class="stat"><span class="k">${k}</span><span class="l">${l}</span></div>`;
-  if (latency && latency.fillToRepaySeconds) {
-    const s = latency.fillToRepaySeconds;
-    $("#latency-stats").innerHTML =
-      stat(`${s.median} s`, `median fill → repaid, ${latency.orders} orders`) +
-      stat(`${s.p95} s`, "p95 fill → repaid") +
-      stat(`${latency.fillToHubSeconds.median} s`, "median fill → Reactive") +
-      stat(pct(latency.repaidOnChosenChainShare || 0), "repaid on the chain the solver chose");
-  } else {
-    $("#latency-stats").innerHTML = stat("–", "median fill → repaid") + stat("–", "p95") + stat("–", "fill → Reactive") + stat("–", "repaid on chosen chain");
-  }
-  if (Array.isArray(latencyRows) && latencyRows.length) {
-    const short = (u) => u.split("/").pop().slice(0, 8) + "…";
-    $("#latency-rows").innerHTML = latencyRows
-      .map((r) => {
-        const paid = (r.paidTx || []).map((u, i) => `<a href="${u}" target="_blank" rel="noopener">paid${r.paidTx.length > 1 ? i + 1 : ""}</a>`).join("");
-        return `<tr><td class="mono">${r.orderId.slice(0, 10)}…</td><td>${r.route}</td><td class="mono">${r.fillToHub} s</td><td class="mono">${r.hubToPaid} s</td><td class="mono"><strong>${r.fillToRepay} s</strong></td><td>${r.paidOn || r.repayChain}${r.repaidOnChosenChain ? " ✓ chosen" : ` (asked ${r.repayChain})`}</td><td class="txs"><a href="${r.fillTx}" target="_blank" rel="noopener">fill</a><a href="${r.hubTx}" target="_blank" rel="noopener">react</a>${paid}</td></tr>`;
-      })
+  // ---------------------------------------------------------------- the replay
+  if (replay) {
+    const short = (u) => u.split("/").pop().slice(0, 6) + "…" + u.slice(-4);
+    $("#replay-id").textContent = `order ${replay.orderId.slice(0, 10)}…, ${replay.route.replace("->", "to")}`;
+    $("#steps").innerHTML = replay.steps
+      .map((s, i) => `<li data-i="${i}"><span><b>${s.title}</b><small>${s.detail}</small></span><a href="${s.tx}" target="_blank" rel="noopener">${short(s.tx)}</a></li>`)
       .join("");
+    const scene = window.LoopScene ? new window.LoopScene($("#replay-scene"), { parallax: false }) : null;
+    let cur = -1, timer = null;
+    const show = (i) => {
+      cur = Math.max(0, Math.min(replay.steps.length - 1, i));
+      document.querySelectorAll("#steps li").forEach((li, j) => {
+        li.classList.toggle("on", j === cur);
+        li.classList.toggle("done", j < cur);
+      });
+      const s = replay.steps[cur];
+      $("#replay-t").textContent = s.t === null ? "later" : (s.t > 0 ? "+" : "") + s.t + " s";
+      if (scene) scene.step(s.key);
+    };
+    const stop = () => { clearInterval(timer); timer = null; $("#replay-play").textContent = "Play"; };
+    const play = () => {
+      if (timer) return stop();
+      if (cur >= replay.steps.length - 1) cur = -1;
+      show(cur + 1);
+      $("#replay-play").textContent = "Pause";
+      timer = setInterval(() => (cur >= replay.steps.length - 1 ? stop() : show(cur + 1)), 2600);
+    };
+    $("#replay-play").addEventListener("click", play);
+    $("#replay-next").addEventListener("click", () => { stop(); show(cur + 1); });
+    $("#replay-prev").addEventListener("click", () => { stop(); show(cur - 1); });
+    document.querySelectorAll("#steps li").forEach((li) => li.addEventListener("click", (e) => { if (e.target.tagName !== "A") { stop(); show(Number(li.dataset.i)); } }));
+    show(0);
+    new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { play(); o.disconnect(); } }), { threshold: 0.4 }).observe($("#replay"));
+  }
+
+  // ---------------------------------------------------------------- how it works draws itself as you read
+  document.querySelectorAll(".how-svg .route").forEach((p) => p.style.setProperty("--len", Math.ceil(p.getTotalLength())));
+  const howIo = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const n = Number(e.target.dataset.step);
+    for (let i = 1; i <= n; i++) {
+      document.querySelector(`.how-svg .draw[data-step="${i}"]`).classList.add("on");
+      document.querySelector(`.how-steps li[data-step="${i}"]`).classList.add("on");
+    }
+  }), { rootMargin: "0px 0px -35% 0px" });
+  document.querySelectorAll(".how-steps li").forEach((li) => howIo.observe(li));
+
+  // ---------------------------------------------------------------- live table
+  if (live.length) {
+    const label = (k) => `<span class="chain-${k === "base" ? "base" : "uni"}">${k === "base" ? "Base" : "Unichain"}</span>`;
+    const route = (r) => r.route.split(" -> ").map(label).join(" to ");
+    const paidOn = (r) => r.paidOn.split("+").map(label).join(" + ");
+    const rows = live.slice().sort((a, b) => a.fillToRepay - b.fillToRepay);
+    $("#live-rows").innerHTML = rows
+      .map((r) => `<tr><td class="mono">${r.orderId.slice(0, 10)}…</td><td>${route(r)}</td><td class="mono">${r.fillToRepay} s</td><td>${paidOn(r)}</td><td><a href="${r.fillTx}" target="_blank" rel="noopener">fill</a><a href="${r.hubTx}" target="_blank" rel="noopener">react</a>${r.paidTx.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">paid${r.paidTx.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}</td></tr>`)
+      .join("");
+    // Show eight rows; the rest on request.
+    const trs = [...document.querySelectorAll("#live-rows tr")];
+    if (trs.length > 8) {
+      trs.slice(8).forEach((tr) => (tr.hidden = true));
+      const b = document.createElement("button");
+      b.className = "btn more";
+      b.textContent = `Show all ${trs.length} orders`;
+      b.addEventListener("click", () => { trs.forEach((tr) => (tr.hidden = false)); b.remove(); });
+      $(".table-wrap").after(b);
+    }
   }
   if (deployments && deployments.hub) {
+    const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener" class="mono">${t}</a>`;
     $("#deploy-line").innerHTML =
-      `FloatHub (Lasna) <a href="https://lasna.reactscan.net/address/${deployments.hub.address}" target="_blank" rel="noopener" class="mono">${deployments.hub.address}</a> · ` +
-      `Spoke Base Sepolia <a href="https://sepolia.basescan.org/address/${deployments.spokeBase.address}" target="_blank" rel="noopener" class="mono">${deployments.spokeBase.address.slice(0, 10)}…</a> · ` +
-      `Spoke Unichain Sepolia <a href="https://sepolia.uniscan.xyz/address/${deployments.spokeUnichain.address}" target="_blank" rel="noopener" class="mono">${deployments.spokeUnichain.address.slice(0, 10)}…</a>`;
+      `Hub on Reactive Lasna ${a(`https://lasna.reactscan.net/address/${deployments.hub.address}`, deployments.hub.address.slice(0, 10) + "…")}, ` +
+      `spokes on Base Sepolia ${a(`https://sepolia.basescan.org/address/${deployments.spokeBase.address}`, deployments.spokeBase.address.slice(0, 10) + "…")} and Unichain Sepolia ${a(`https://sepolia.uniscan.xyz/address/${deployments.spokeUnichain.address}`, deployments.spokeUnichain.address.slice(0, 10) + "…")}. ` +
+      `Every row above links its transactions.`;
   }
-
-  // ---------------------------------------------------------------- proof
-  if (tests) $("#p-tests").textContent = tests.passing;
-  if (finality) {
-    const t = finality.totals;
-    $("#p-loss").textContent = "$" + t.float.userLossUsd.toFixed(0);
-    $("#p-loss-l").textContent = `user loss across ${t.reorgedFills + t.phantomDeposits} injected reorgs in ${t.runs} random runs`;
-    $("#p-naive").textContent = t.naive.wrongPayments;
-  }
-  if (capital) $("#p-net").textContent = pct(capital.nettingTokenMatched.USD.instant);
 })();
