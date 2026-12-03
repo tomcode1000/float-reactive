@@ -35,7 +35,7 @@ const shots = [
   ["s08-race3", `${SITE}?shot#race/1`],
   ["s09-final", `${SITE}?shot#finality`],
   ["s10-solvers", `${SITE}?shot#solvers`],
-  ["s11-live", `${SITE}?shot#live`],
+  ["s11-live", `${SITE}?shot#live`, 20000],
   ["s07-tx1-base", tx[0], 30000],
   ["s07-tx2-uni", tx[1], 30000],
   ["s07-tx3-lasna", tx[2], 15000],
@@ -46,7 +46,11 @@ const shots = [
 for (const [name, url, budget = 9000] of shots) {
   if (only && !only.test(name)) continue;
   const file = path.join(OUT, `${name}.png`);
-  const r = spawnSync(CHROME, ["--disable-gpu", "--hide-scrollbars", `--user-data-dir=${path.join(TMP, name)}`, "--window-size=1920,1080", `--virtual-time-budget=${budget}`, `--screenshot=${file}`, url], { timeout: 90000 });
-  const size = fs.existsSync(file) ? fs.statSync(file).size : 0;
-  console.log(`${name.padEnd(16)} ${size ? Math.round(size / 1024) + " KB" : "FAILED " + (r.stderr || "").toString().slice(0, 80)}`);
+  // Site shots: a 1280 x 720 page at 1.5x pixel density, so the site fills the 1920 x 1080 frame the way
+  // it does on a laptop screen. Other pages: 1920 x 1080 at 1x.
+  const site = url.startsWith(SITE);
+  const size = site ? ["--window-size=1280,720", "--force-device-scale-factor=1.5"] : ["--window-size=1920,1080"];
+  const r = spawnSync(CHROME, ["--disable-gpu", "--hide-scrollbars", `--user-data-dir=${path.join(TMP, name)}`, ...size, `--virtual-time-budget=${budget}`, `--screenshot=${file}`, url], { timeout: 90000 });
+  const bytes = fs.existsSync(file) ? fs.statSync(file).size : 0;
+  console.log(`${name.padEnd(16)} ${bytes ? Math.round(bytes / 1024) + " KB" : "FAILED " + (r.stderr || "").toString().slice(0, 80)}`);
 }
