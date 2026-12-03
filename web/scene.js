@@ -6,12 +6,12 @@
 // scene.step(key)                      replay: shows one step of a real order (open, fill, react, paid, check, final)
 (function () {
   const C = {
-    base: "#4c8dff",
-    lasna: "#22d3ee",
-    uni: "#ff4fa3",
-    ink: "#eef2f8",
-    muted: "#94a0b8",
-    faint: "#7a869e",
+    base: "#63a1ff",
+    lasna: "#5ed6e8",
+    uni: "#ff72b6",
+    ink: "#ffffff",
+    muted: "#9c9c9d",
+    faint: "#7d7e7f",
     line: "rgba(148,163,184,0.30)",
   };
   // Mirror of the usual layout: Unichain on the left, Base on the right, Reactive above the middle.
@@ -217,7 +217,7 @@
           x.strokeRect(q.x - grow / 2, q.y - grow / 2, grow, grow);
           x.globalAlpha = dim;
         }
-        x.fillStyle = "#070a13";
+        x.fillStyle = "#07080a";
         x.fillRect(q.x - 12, q.y - 12, 24, 24);
         x.strokeStyle = s.color;
         x.lineWidth = 1.5;
@@ -230,11 +230,11 @@
         // labels
         x.textAlign = "center";
         x.fillStyle = s.color;
-        x.font = "600 13px Geist, ui-sans-serif, system-ui";
+        x.font = "600 13px Inter, system-ui, sans-serif";
         const ly = key === "lasna" ? q.y - 58 : q.y + 38;
         x.fillText(s.name, q.x, ly);
         x.fillStyle = C.muted;
-        x.font = "12px Geist, ui-sans-serif, system-ui";
+        x.font = "12px Inter, system-ui, sans-serif";
         if (!this.narrow) x.fillText(s.role, q.x, ly + 17);
         x.globalAlpha = 1;
       }
