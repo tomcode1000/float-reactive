@@ -30,6 +30,13 @@ async function main() {
       nonce: await w.getNonce("pending"),
     };
   }
+  // Start a little in the past, not at the deploy block: Base makes 5 blocks a second, so catching up
+  // from deployment hours later would take thousands of 100-block log queries.
+  const LOOKBACK = { base: 4500, unichain: 900 };
+  for (const s of Object.values(sides)) {
+    const head = await s.w.provider.getBlockNumber();
+    s.from = Math.max(s.from, head - LOOKBACK[s.key]);
+  }
   const seen = new Set();
   const write = (o) => fs.appendFileSync(LOG, JSON.stringify(o) + "\n");
   console.log(`solver ${sides[CHAINS.base.chainId].w.address} watching both spokes; log ${path.relative(ROOT, LOG)}`);
