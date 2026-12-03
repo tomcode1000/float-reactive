@@ -8,6 +8,8 @@
 ![chains](https://img.shields.io/badge/chains-Base%20Sepolia%20%C2%B7%20Unichain%20Sepolia-2563eb)
 ![track](https://img.shields.io/badge/track-Every%20Second%20Counts-f59e0b)
 
+![Float: the site's hero, with the loop between Unichain, Reactive and Base drawn underneath](docs/media/site-hero.png)
+
 **Built for the [Reactive Omni Buildathon](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail), track Every Second Counts.**
 **Demo video:** link added at submission · **Live on testnet:** [solvers repaid in **2 s** median over 19 live orders, with every transaction](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
 
