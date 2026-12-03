@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-03T10:50:06.098Z",
+  "service": "https://sourcify.dev/server",
+  "results": [
+    {
+      "key": "hub",
+      "chain": "Reactive Lasna",
+      "address": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+      "contract": "contracts/FloatHub.sol:FloatHub",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "dd32fc72-05c5-49ad-8401-300fe0e4816b",
+      "sourcify": "https://repo.sourcify.dev/5318007/0x0a28c3be81550177BE5e9cE5Bcbd57727755165c"
+    },
+    {
+      "key": "tokenBase",
+      "chain": "Base Sepolia",
+      "address": "0x86C80E82102BA846aBd10fCc05C090920b9a734E",
+      "contract": "contracts/FloatUSD.sol:FloatUSD",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "649df3d8-4ee7-42c9-a883-91dc64e60cfe",
+      "sourcify": "https://repo.sourcify.dev/84532/0x86C80E82102BA846aBd10fCc05C090920b9a734E"
+    },
+    {
+      "key": "tokenUnichain",
+      "chain": "Unichain Sepolia",
+      "address": "0x0a28c3be81550177BE5e9cE5Bcbd57727755165c",
+      "contract": "contracts/FloatUSD.sol:FloatUSD",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "8ea03f6c-0a17-4d6b-820c-07ca5a467c30",
+      "sourcify": "https://repo.sourcify.dev/1301/0x0a28c3be81550177BE5e9cE5Bcbd57727755165c"
+    },
+    {
+      "key": "spokeBase",
+      "chain": "Base Sepolia",
+      "address": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+      "contract": "contracts/FloatSpoke.sol:FloatSpoke",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "ccd44a93-ea0e-40d8-a99e-21e33bb1cff3",
+      "sourcify": "https://repo.sourcify.dev/84532/0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319"
+    },
+    {
+      "key": "spokeUnichain",
+      "chain": "Unichain Sepolia",
+      "address": "0x16def9e2332F8CB7d846825b998D8df9cb57b3d2",
+      "contract": "contracts/FloatSpoke.sol:FloatSpoke",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "f01301a5-b624-471f-9840-e481f19864b6",
+      "sourcify": "https://repo.sourcify.dev/1301/0x16def9e2332F8CB7d846825b998D8df9cb57b3d2"
+    },
+    {
+      "key": "resolverBase",
+      "chain": "Base Sepolia",
+      "address": "0xe44d509A07c6b7da95dB486616ecC342E5c686ca",
+      "contract": "contracts/erc7683/FloatResolver.sol:FloatResolver",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "7a830479-fa29-42e9-ae5b-000c7b395df8",
+      "sourcify": "https://repo.sourcify.dev/84532/0xe44d509A07c6b7da95dB486616ecC342E5c686ca"
+    },
+    {
+      "key": "resolverUnichain",
+      "chain": "Unichain Sepolia",
+      "address": "0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319",
+      "contract": "contracts/erc7683/FloatResolver.sol:FloatResolver",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "76fbdddc-1e7e-4413-9cc1-8bbbb05f34d2",
+      "sourcify": "https://repo.sourcify.dev/1301/0x416839926F29bFe16cbc9AABe0aD0d9136Ca6319"
+    },
+    {
+      "key": "previous.spokeBase",
+      "chain": "Base Sepolia",
+      "address": "0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf",
+      "contract": "contracts/FloatSpoke.sol:FloatSpoke",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "0414c220-fdce-4c33-8bc9-9e7542ce555b",
+      "sourcify": "https://repo.sourcify.dev/84532/0x67CEe58A65aB9Ce1540A241C4fDC5184d19322Cf"
+    },
+    {
+      "key": "previous.spokeUnichain",
+      "chain": "Unichain Sepolia",
+      "address": "0x86C80E82102BA846aBd10fCc05C090920b9a734E",
+      "contract": "contracts/FloatSpoke.sol:FloatSpoke",
+      "status": "verified",
+      "match": "exact_match",
+      "verificationId": "bef1f072-e9ca-4e7e-baa2-5e94c21e20e5",
+      "sourcify": "https://repo.sourcify.dev/1301/0x86C80E82102BA846aBd10fCc05C090920b9a734E"
+    }
+  ]
+}
