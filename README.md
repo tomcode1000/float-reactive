@@ -12,7 +12,7 @@
 ![Float: the site's hero, with the loop between Unichain, Reactive and Base drawn underneath](docs/media/site-hero.png)
 
 **Built for the [Reactive Omni Buildathon](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail), track Every Second Counts.**
-**Website:** [float.54-255-109-186.sslip.io](https://float.54-255-109-186.sslip.io/) · **Demo video:** link added at submission · **Live on testnet:** [solvers repaid in **2 s** median over 19 live orders, with every transaction](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
+**Website:** [float.54-255-109-186.sslip.io](https://float.54-255-109-186.sslip.io/) · **Demo video:** [youtu.be/zg1XHbOMQB0](https://youtu.be/zg1XHbOMQB0) · **Live on testnet:** [solvers repaid in **2 s** median over 19 live orders, with every transaction](#live-on-testnet) · **Run it locally in one command:** `npm run demo`
 
 When you move money between blockchains today, a *solver* pays you on the new chain within
 seconds, out of its own pocket, and then waits to get your money back [[R6]](docs/REFERENCES.md#r6). On Across, an
@@ -29,6 +29,27 @@ next customer, and it never has to bridge its own inventory when flow runs both 
 
 > Live on testnet, solvers are repaid **2 seconds** (median) after their fill [[M4]](docs/REFERENCES.md#m4). Replaying 804 real Across orders with a $1,000 bankroll: **45 orders** under Across's 90-minute repayment, **743 orders (92% of all orders)** under Float [[M2]](docs/REFERENCES.md#m2). ([eval](docs/EVAL.md))
 
+### Is it safe?
+
+Paying a solver in 2 seconds means paying before the chains are final, so Float treats every fast repayment as
+provisional and checks it again:
+
+- **Every repayment is re-checked** on both chains once each chain's measured safe delay has passed (57 s on Base,
+  about 11 min on Unichain) [[M5]](docs/REFERENCES.md#m5). If a fill vanished in a reorg, **the user is made whole first** and the solver owes
+  it back [[C10]](docs/REFERENCES.md#c10).
+- **Measured, not promised:** 50 random runs with 175 injected reorgs, **users lost $0**. The same traffic with no
+  checks would have made 161 wrong payments and cost users $7,191 ([EVAL.md, part 3](docs/EVAL.md#3-finality-confirm-or-claw-back)).
+- **Nothing can be faked:** callbacks only from Reactive's proxy and our own hub; logs only from registered spokes on
+  their own chain ([risk table](#what-float-trusts-and-the-risks-it-handles)).
+- **Refunds, retries and shortfalls are checked too:** no refund without checking the deposit still exists (a bug our
+  fuzz test found, now fixed); payouts are idempotent and re-sent until delivered; a shortfall is queued, never dropped.
+- **Reviewed:** 97 tests with 100% line coverage of the contracts, Slither with 0 high-severity findings, CodeQL on
+  every push, and a manual review of every money path ([AUDIT.md](docs/AUDIT.md), [tests](#tests)).
+- **Live:** all 85 testnet orders were confirmed final by these checks. Reorgs themselves are simulated in tests,
+  because the testnets don't reorg on request ([what is live](#what-is-live-and-what-is-not)).
+
+Every risk, who would carry it, and the test that proves the fix: [What Float trusts, and the risks it handles](#what-float-trusts-and-the-risks-it-handles).
+
 ## Who it's for, and how they run it
 
 Float is infrastructure: contracts plus an open solver bot. Nobody "uses Float" in an app; they build on it.
@@ -42,6 +63,7 @@ Float is infrastructure: contracts plus an open solver bot. Nobody "uses Float" 
 
 ## Contents
 
+- [Is it safe?](#is-it-safe)
 - [For judges: every claim, with its evidence](#for-judges-every-claim-with-its-evidence)
 - [The hackathon's requirements, one by one](#the-hackathons-requirements-one-by-one)
 - [Try it](#try-it)
