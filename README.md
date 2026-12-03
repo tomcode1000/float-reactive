@@ -380,4 +380,6 @@ Omni's `requestCallbackV_1_0`.
 | `docs/EVAL.md`, `docs/runs/` | Eval write-up and every saved run |
 | `docs/VIDEO-SCRIPT.md`, `docs/REFERENCES.md`, `docs/ERC7683.md`, `docs/TESTS.md` | Demo script, sources, ERC-7683 integration, every test |
 
+Demo film music: "Ambient Corporate" by WinnieTheMoog (CC BY 4.0); sound effects from Pixabay ([video/CREDITS.md](video/CREDITS.md)).
+
 Not affiliated with Reactive Network, Across, Uniswap, Base or Circle. MIT licensed.

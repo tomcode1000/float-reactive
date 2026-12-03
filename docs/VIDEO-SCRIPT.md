@@ -5,14 +5,16 @@
 **One idea the viewer must leave with:** cross-chain solvers wait ~90 minutes to be repaid, so only the rich can
 compete; Float repays them in about 2 seconds, so $1,000 is enough.
 
-**Picture rules (no template look):** straight cuts on narration beats; at most one slow drift per shot (≤2% scale or
-≤40 px pan over the whole shot, linear); no punch-in zooms, no whip pans, no whooshes or risers, no animated
-captions popping in. Text on screen is the site's own type (Inter, Geist Mono for numbers), left-aligned, appears with a 250 ms fade, never
-bounces. Real screens only: the Float site, block explorers, GitHub. Every number shown is from the repo
-([REFERENCES.md](REFERENCES.md)).
+**Picture rules (no template look):** real screens of the site at laptop size; the camera eases in on whatever
+the narration names and back out (one move at a time, 1.2 s, ease in-out); a ring with a short label marks the number
+being talked about; each scene settles in with a 0.6 s scale-in; no whip pans or glitch effects. A small label names
+each part of the story. Text on screen is the site's own type (Inter, Geist Mono for numbers). Real screens only: the
+Float site, block explorers, GitHub. Every number shown is from the repo ([REFERENCES.md](REFERENCES.md)).
 
-**Sound:** one calm instrumental bed, mixed under the voice (about -24 LUFS, ducked under narration), no sound
-effects. Narration: one measured Fish Audio library voice.
+**Sound:** one instrumental bed, "Ambient Corporate" by WinnieTheMoog (CC BY 4.0), ducked under the narration
+(about 10 dB below the voice); soft UI sounds on visible actions only (a click on the payment button, a pop when a
+callout appears, a light whoosh between scenes, a chime on the logo). Narration: one measured Fish Audio library
+voice. Credits: [video/CREDITS.md](../video/CREDITS.md).
 
 | # | Time | Section | Picture | Narration |
 |---|---|---|---|---|
