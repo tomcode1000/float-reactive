@@ -66,6 +66,14 @@ async function main() {
     (payoutsByOrder[e.args.orderId] ||= []).push(e);
   }
 
+  // Wall clock (optional): when the solver submitted each fill, and when each payout was first seen.
+  const readJsonl = (re) => fs.readdirSync(path.join(ROOT, "docs", "runs")).filter((f) => re.test(f))
+    .flatMap((f) => fs.readFileSync(path.join(ROOT, "docs", "runs", f), "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l)));
+  const submitted = {};
+  for (const r of readJsonl(/^solver-\d{4}-\d{2}-\d{2}\.jsonl$/)) submitted[r.orderId] = r.seenAt;
+  const paidSeen = {};
+  for (const r of readJsonl(/^paid-seen-.*\.jsonl$/)) paidSeen[r.payoutId] = r.seenAt;
+
   const rows = [];
   for (const [id, f] of Object.entries(filled)) {
     const h = hubFilled[id];
@@ -99,6 +107,9 @@ async function main() {
       repayChain: keyOf[h.args.repayChainId], // where the solver asked to be repaid
       paidOn: [...new Set(done.map((x) => x.paid.k))].join("+"), // where it actually was
       paidTo: [...new Set(done.map((x) => x.p.args.to))].join("+"), // who was paid
+      wallFillToRepay: submitted[id] && done.every((x) => paidSeen[x.p.args.payoutId])
+        ? +((Math.max(...done.map((x) => paidSeen[x.p.args.payoutId])) - submitted[id]) / 1000).toFixed(1)
+        : null, // fill submitted -> repayment seen, this machine's clock
     });
   }
   const instant = rows.filter((r) => r.instant);
@@ -110,6 +121,7 @@ async function main() {
     fillToHubSeconds: stats(instant.map((r) => r.fillToHub)),
     hubToPaidSeconds: stats(instant.map((r) => r.hubToPaid)),
     openToFillSeconds: stats(instant.filter((r) => r.openToFill !== null).map((r) => r.openToFill)),
+    wallFillToRepaySeconds: stats(instant.filter((r) => r.wallFillToRepay !== null).map((r) => r.wallFillToRepay)),
     repaidOnChosenChainShare: instant.length ? +(instant.filter((r) => r.repaidOnChosenChain).length / instant.length).toFixed(3) : null,
     note: "Block timestamps have 1-second resolution, and each chain keeps its own clock: Lasna's runs about a second behind the L2s, so the per-leg split (fillToHub, hubToPaid) carries ~1 s of skew and can read negative. fillToRepay compares the destination's and the repay chain's clocks (both L2s) and is the reliable end-to-end number. Only INSTANT orders whose every repayment payout was confirmed by a Paid event are counted.",
   };
