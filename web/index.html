@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Float: solver repayment in seconds</title>
   <meta name="description" content="Float repays cross-chain solvers about two seconds after their fill, on the chain they choose, with one reactive contract on Reactive Omni." />
-  <meta name="theme-color" content="#070a13" />
+  <meta name="theme-color" content="#040506" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="frame">
-    <header class="nav">
+    <div class="nav-wrap"><header class="nav">
       <a class="brand" href="#top" aria-label="Float, top of page">
         <img src="logo.svg" width="30" height="24" alt="" />
         Float
@@ -27,15 +27,16 @@
         <a href="#proof">Proof</a>
         <a href="https://github.com/tomcode1000/float-reactive" class="gh">GitHub</a>
       </nav>
-      <span class="status"><span class="dot" aria-hidden="true"></span>Live on Base Sepolia, Unichain Sepolia and Reactive Lasna</span>
-    </header>
+    </header></div>
 
     <main id="top">
       <!-- Hero: the claim, and the loop itself running behind the numbers -->
       <section class="band hero" aria-labelledby="h1">
+        <div class="hero-bg" aria-hidden="true"><div class="glow"></div><div class="bar b1"></div><div class="bar b2"></div></div>
         <div class="band-label"><span><i>/</i> solver repayment, settled by Reactive</span><span class="hide-sm">Every Second Counts</span></div>
         <div class="hero-grid">
           <div class="hero-copy">
+            <span class="pill"><span class="dot" aria-hidden="true"></span>Live on Base Sepolia, Unichain Sepolia and Reactive Lasna</span>
             <h1 id="h1">Solvers, repaid in <span class="spectrum">2 seconds.</span></h1>
             <p class="lede">So a solver with $1,000 can compete with one holding $1,000,000.</p>
             <div class="cta">
