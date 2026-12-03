@@ -38,6 +38,9 @@ write("coverage.json", read(path.join(ROOT, "docs", "assets", "coverage-summary.
 write("latency-summary-erc7683.json", read(path.join(RUNS, "latency-summary-erc7683.json")) || { orders: 0 });
 const erc = read(path.join(RUNS, "latency-2026-12-02-erc7683.json"));
 write("latency-orders-erc7683.json", erc ? erc.orders : []);
+const bench = read(path.join(RUNS, "latency-2026-12-03-bench.json"));
+write("latency-orders-bench.json", bench ? bench.orders : []);
+write("latency-summary-bench.json", bench ? bench.summary : { orders: 0 });
 write("chains.json", read(path.join(RUNS, "chains-2026-12-02.json")));
 
 // One real order, step by step, for the no-wallet replay: the netted order from the 2026-12-02 live run

@@ -9,8 +9,8 @@
       return null;
     }
   };
-  const [flow, capital, finality, liveA, liveB, deployments, tests, coverage, replay] = await Promise.all(
-    ["flow.json", "capital.json", "finality.json", "latency-orders.json", "latency-orders-erc7683.json", "deployments.json", "tests.json", "coverage.json", "replay.json"].map(get)
+  const [flow, capital, finality, liveA, liveB, deployments, tests, coverage, replay, liveC, benchSum] = await Promise.all(
+    ["flow.json", "capital.json", "finality.json", "latency-orders.json", "latency-orders-erc7683.json", "deployments.json", "tests.json", "coverage.json", "replay.json", "latency-orders-bench.json", "latency-summary-bench.json"].map(get)
   );
   const $ = (s, el = document) => el.querySelector(s);
   const money = (x) => "$" + Math.round(x).toLocaleString("en-US");
@@ -21,18 +21,20 @@
   document.querySelectorAll(".band").forEach((b) => io.observe(b));
 
   // ---------------------------------------------------------------- live numbers (both runs together)
-  const live = [...(liveA || []), ...(liveB || [])];
+  const live = [...(liveA || []), ...(liveB || []), ...(liveC || [])];
   const sorted = live.map((r) => r.fillToRepay).sort((a, b) => a - b);
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
   const worst = sorted.length ? sorted[sorted.length - 1] : null;
   const chosen = live.length ? live.filter((r) => r.repaidOnChosenChain).length / live.length : null;
   if (median !== null) {
     $("#s-latency").textContent = median;
+    $("#s-latency-label").textContent = `Live median, ${live.length} orders`;
     $("#n-median").textContent = `${median} s`;
     $("#n-p95").textContent = `${worst} s`;
     $("#n-p95").nextElementSibling.textContent = `slowest of ${live.length} live orders`;
     $("#n-chosen").textContent = pct(chosen);
-    $("#n-final").textContent = `${live.length} / ${live.length}`;
+    $("#n-final").textContent = benchSum && benchSum.wallFillToRepaySeconds ? `${benchSum.wallFillToRepaySeconds.median} s` : `${live.length}`;
+    $("#n-final").nextElementSibling.textContent = benchSum && benchSum.wallFillToRepaySeconds ? `wall clock, fill sent to repayment seen (${benchSum.wallFillToRepaySeconds.n} orders)` : "live orders";
   }
   if (capital) {
     const k = capital.newcomer.find((b) => b.capitalUsd === 1000);

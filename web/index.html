@@ -43,7 +43,7 @@
               <a class="btn" href="#race">Run the race</a>
             </div>
             <dl class="hero-stats">
-              <div><dt>Live median, 26 orders</dt><dd><span id="s-latency">2</span><small>s</small></dd></div>
+              <div><dt id="s-latency-label">Live median, on-chain</dt><dd><span id="s-latency">2</span><small>s</small></dd></div>
               <div><dt>Across orders served with $1,000</dt><dd><span id="s-served">92</span><small>%</small></dd></div>
               <div><dt>User loss in 175 reorgs</dt><dd>$<span id="s-loss">0</span></dd></div>
             </dl>
@@ -212,7 +212,7 @@ npm install && npm run demo</code></pre>
           <div class="num"><span class="k" id="n-median">2 s</span><span class="l">median, fill to repayment</span></div>
           <div class="num"><span class="k" id="n-p95">3 s</span><span class="l">slowest of 26 live orders</span></div>
           <div class="num"><span class="k" id="n-chosen">79%</span><span class="l">repaid on the chain the solver asked for</span></div>
-          <div class="num"><span class="k" id="n-final">26 / 26</span><span class="l">confirmed final by live checks</span></div>
+          <div class="num"><span class="k" id="n-final">26 / 26</span><span class="l">wall clock</span></div>
         </div>
         <div class="table-wrap">
           <table>
