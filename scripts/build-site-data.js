@@ -34,6 +34,7 @@ const latestLatency = fs.readdirSync(RUNS).filter((f) => /^latency-\d{4}-\d{2}-\
 write("latency-orders.json", latestLatency ? read(path.join(RUNS, latestLatency)).orders.slice(-50).reverse() : []);
 write("deployments.json", read(path.join(ROOT, "deployments", "testnet.json")) || { pending: true });
 write("tests.json", read(path.join(ROOT, "docs", "assets", "test-summary.json")));
+write("docs-check.json", read(path.join(ROOT, "docs", "assets", "docs-check.json")));
 write("coverage.json", read(path.join(ROOT, "docs", "assets", "coverage-summary.json")));
 write("latency-summary-erc7683.json", read(path.join(RUNS, "latency-summary-erc7683.json")) || { orders: 0 });
 const erc = read(path.join(RUNS, "latency-2026-12-02-erc7683.json"));

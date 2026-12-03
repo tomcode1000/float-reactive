@@ -9,8 +9,8 @@
       return null;
     }
   };
-  const [flow, capital, finality, liveA, liveB, deployments, tests, coverage, replay, liveC, benchSum] = await Promise.all(
-    ["flow.json", "capital.json", "finality.json", "latency-orders.json", "latency-orders-erc7683.json", "deployments.json", "tests.json", "coverage.json", "replay.json", "latency-orders-bench.json", "latency-summary-bench.json"].map(get)
+  const [flow, capital, finality, liveA, liveB, deployments, tests, coverage, replay, liveC, benchSum, docsCheck] = await Promise.all(
+    ["flow.json", "capital.json", "finality.json", "latency-orders.json", "latency-orders-erc7683.json", "deployments.json", "tests.json", "coverage.json", "replay.json", "latency-orders-bench.json", "latency-summary-bench.json", "docs-check.json"].map(get)
   );
   const $ = (s, el = document) => el.querySelector(s);
   // Deep links: #replay/3 opens step 3 of the real loop, #race/0.5 shows the race half way, #id scrolls there.
@@ -48,6 +48,7 @@
     $("#s-loss").textContent = Math.round(t.float.userLossUsd);
   }
   if (tests) $("#p-tests").textContent = tests.passing;
+  if (docsCheck) $("#p-refs").textContent = docsCheck.links;
   if (coverage) $("#p-cov").textContent = Math.round(coverage.total.lines) + "%";
 
   // ---------------------------------------------------------------- the loop, behind the hero
