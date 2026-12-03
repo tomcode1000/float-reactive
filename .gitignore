@@ -5,3 +5,7 @@ coverage
 coverage.json
 .env
 *.log
+video/film/.hyperframes/
+video/film/renders/
+video/film/AGENTS.md
+video/film/CLAUDE.md
