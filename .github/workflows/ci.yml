@@ -37,3 +37,21 @@ jobs:
         with:
           name: coverage
           path: coverage/
+
+  slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python -m pip install slither-analyzer==0.11.6
+      - name: Slither (fails on high severity; triage in docs/AUDIT.md)
+        run: python -m slither . --filter-paths "node_modules|lib/|contracts/test" --exclude-dependencies --fail-high
