@@ -237,7 +237,9 @@ Deployed 2026-12-02. Every number below is in [`docs/runs/latency-2026-12-02.jso
 | 3. `react()` decides and requests the payout callback | Reactive Lasna | [`0x090ce983…`](https://lasna.reactscan.net/tx/0x090ce9833acc075cc6abcc281201558db528c137055704beb0d5bcaa240bf179) |
 | 4. Callback pays the solver (`Paid`), 2 s after step 2 | Unichain Sepolia | [`0xd9453f4f…`](https://sepolia.uniscan.xyz/tx/0xd9453f4f8249d0fea7e51f1039f307984baf0e2cb65f368867d42bdf8737914e) |
 | 5. Cron tick sends finality checks to both chains | Reactive Lasna | [`0x374713d2…`](https://lasna.reactscan.net/tx/0x374713d25a4ecd6bd31ee60bb883361415ccee2f567425a5c376a1eaf9e88d47) |
-| 6. Both answers in: order final (`OrderFinal`) | Reactive Lasna | [`0x80811e70…`](https://lasna.reactscan.net/tx/0x80811e7059bd6fed836f714a0deff2fd70de527e2fcc3d8c0102e833fa71ada2) |
+| 6. Both answers in: order final (`OrderFinal`) | Reactive Lasna | [`0x4968867e…`](https://lasna.reactscan.net/tx/0x4968867e3079980faaaccdcf335e2500b27fb470e83a988ed071eb5fe0eb6e63) |
+
+Receipts for steps 5 and 6, read back from Lasna: [`docs/runs/replay-checks-2026-12-02.json`](docs/runs/replay-checks-2026-12-02.json).
 
 **Measured over 19 live orders** [[M4]](docs/REFERENCES.md#m4) (real Across orders touching Base, both directions, 1/100 size; `npm run latency`):
 

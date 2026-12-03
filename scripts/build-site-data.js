@@ -60,7 +60,7 @@ if (pick) {
       { key: "react", chain: "lasna", title: "Reactive decides who is paid", detail: "react() sees the fill and requests a payout callback, from escrow flowing the other way.", tx: pick.hubTx, t: Math.max(0, pick.fillToHub) },
       { key: "paid", chain: "unichain", title: "The solver is repaid on Unichain", detail: `Paid, ${pick.fillToRepay} s after the fill, on the chain it spent on.`, tx: pick.paidTx[0], t: pick.fillToRepay },
       { key: "check", chain: "lasna", title: "Both chains are checked again", detail: "A Cron tick asks each spoke whether the deposit and the fill still exist.", tx: "https://lasna.reactscan.net/tx/0x374713d25a4ecd6bd31ee60bb883361415ccee2f567425a5c376a1eaf9e88d47", t: null },
-      { key: "final", chain: "lasna", title: "Final", detail: "Both answers came back yes, so the order is final.", tx: "https://lasna.reactscan.net/tx/0x80811e7059bd6fed836f714a0deff2fd70de527e2fcc3d8c0102e833fa71ada2", t: null },
+      { key: "final", chain: "lasna", title: "Final", detail: "Both answers came back yes, so the order is final.", tx: "https://lasna.reactscan.net/tx/0x4968867e3079980faaaccdcf335e2500b27fb470e83a988ed071eb5fe0eb6e63", t: null },
     ],
   });
 }
