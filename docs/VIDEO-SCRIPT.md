@@ -1,16 +1,33 @@
-# Demo video script (target 2:50, limit 3:00)
+# Float demo film: script (2:45, 1920×1080, 30 fps)
 
-The story is the monopoly, not the speed. Every number on screen comes from this repo; sources per line: 0:00 [M2](REFERENCES.md#m2), 0:15 [R1](REFERENCES.md#r1) [R2](REFERENCES.md#r2), 0:40 [C8](REFERENCES.md#c8), 0:55 [M4](REFERENCES.md#m4), 1:50 [M2](REFERENCES.md#m2) [M7](REFERENCES.md#m7), 2:15 [M3](REFERENCES.md#m3).
+**One idea the viewer must leave with:** cross-chain solvers wait ~90 minutes to be repaid, so only the rich can
+compete; Float repays them in about 2 seconds, so $1,000 is enough.
 
-| Time | Screen | Voice |
-|---|---|---|
-| 0:00-0:15 | Bar chart of Across relayer shares from `docs/runs/eval-capital.json`: one bar at 47%, top three at 86% | "Almost half the money on Across, an intent-based bridge, is moved by one solver. Not because it's faster. Because it can afford to wait." |
-| 0:15-0:40 | Timeline: solver pays the user in ~2 s, then a 90-minute bar fills while it waits to be repaid | "When you bridge, a solver pays you in seconds from its own pocket, then waits about ninety minutes to get your money back. To keep up you need a fortune sitting idle. That is the barrier to entry." |
-| 0:40-0:55 | Diagram from the README: Base spoke -> FloatHub on Lasna -> Unichain spoke | "Float repays the solver the moment its fill lands, with one reactive contract on Reactive Omni. No oracle, no messaging network, no bot. And it pays the solver on the chain it chooses, out of escrow flowing the other way." |
-| 0:55-1:50 | Live run: orders from `send-orders.js` opening; the solver bot's terminal filling; each fill with three explorer links (fill on Unichain, `react()` on Lasna, payout on Unichain) and a stopwatch. Side lane labelled "simulated: 90-minute repayment" freezes after its bankroll is spent | "Same bankroll, two rules. On the left, a solver repaid on Across's cycle: it runs dry and waits. On the right, a real solver on Float, live on testnet: fill, Reactive, repaid, in two seconds, on the same chain it spent on. It keeps going." |
-| 1:50-2:15 | Stamp over the order stream: "REAL ACROSS ORDERS, 2026-12-02, scaled 1/100"; open one `orders-*.jsonl` line and its `acrossDepositTx` on an explorer | "Every order you just watched is a real Across order from that day, scaled down. With a thousand dollars, Float serves ninety-two percent of them. The ninety-minute rule serves forty-five." |
-| 2:15-2:35 | `npm run eval:finality` output; then the finality test names scrolling | "Fast repayment is provisional. Reactive checks it again once each chain is safe. If a fill vanished, the user is paid back first and the solver owes it. Fifty random runs, a hundred and seventy-five injected reorgs: users lost zero." |
-| 2:35-2:50 | README "For judges" table, CI badge, repo URL, `npm run solver` | "Being a solver shouldn't take a million dollars. With Float, a thousand is enough. Run the solver yourself: one command, faucet money." |
+**Picture rules (no template look):** straight cuts on narration beats; at most one slow drift per shot (≤2% scale or
+≤40 px pan over the whole shot, linear); no punch-in zooms, no whip pans, no whooshes or risers, no animated
+captions popping in. Text on screen is the site's own type (Geist), left-aligned, appears with a 250 ms fade, never
+bounces. Real screens only: the Float site, block explorers, GitHub. Every number shown is from the repo
+([REFERENCES.md](REFERENCES.md)).
 
-Recording notes: record the live run first, then cut the 90-minute lane over it; show real explorer
-pages, not mock-ups; read the latency number from `docs/runs/latency-summary.json` on the day.
+**Sound:** one calm instrumental bed, mixed under the voice (about -24 LUFS, ducked under narration), no sound
+effects. Narration: one measured Fish Audio library voice.
+
+| # | Time | Section | Picture | Narration |
+|---|---|---|---|---|
+| 1 | 0:00–0:10 | The problem | Black. A single line of an Across order list types in, then the site's hero coin, the arc drawing once | When you move money between blockchains, someone pays you on the other side first, out of their own pocket. That someone is a solver. |
+| 2 | 0:10–0:30 | The sector | Site: "the race" band; a plain timeline graphic: user paid in ~2 s, then a 90-minute bar | On Across, solvers pay you in seconds, then wait about ninety minutes to get their money back. To keep serving people, a solver needs a pile of cash that does nothing but wait. |
+| 3 | 0:30–0:42 | Who wins today | Bar chart from the site: top solver 47%, top three 86% (real Across data, 2 Dec 2026) | So a handful of well-funded solvers fill almost everything. In real Across data, one solver moved forty-seven percent of the money. The top three moved eighty-six. |
+| 4 | 0:42–0:56 | What Float is | Site hero: "Solvers, repaid in 2 seconds." The coin arc runs once | Float changes the wait. A solver is repaid about two seconds after its fill, on the chain it chooses, by one contract on Reactive Network. |
+| 5 | 0:56–1:12 | How, in one breath | Site "how it works" diagram drawing itself, steps 1 to 4 | A user locks money on Base. A solver pays them on Unichain. Reactive sees the fill, and pays the solver back on Unichain, out of money flowing the other way. Its money never has to cross chains. |
+| 6 | 1:12–1:40 | Live demo | Site "a real loop" replay, step by step, then cut to the real explorer pages: Basescan (deposit), Uniscan (fill), Reactscan (react), Uniscan (paid) | This is one real order on testnet. Deposit on Base. Fill on Unichain. Reactive decides. And the solver is paid, two seconds after its fill. Every step is a real transaction you can open. |
+| 7 | 1:40–2:00 | What it changes | Site race at $1,000, both lanes running; the slow lane freezes "Out of money" | Here is what that does to a small solver. Same thousand dollars, the same real Across orders. Repaid in ninety minutes, it serves forty-five orders, then waits. Repaid by Float, it serves seven hundred and forty-three. |
+| 8 | 2:00–2:18 | Is it safe | Site "when a chain changes its mind": bars $0 vs $7,191 | Fast repayment is provisional. Once each chain is safe, Reactive checks both sides again. If a fill disappeared, the user is paid back first, and the solver owes it. Across a hundred and seventy-five injected reorgs, users lost nothing. |
+| 9 | 2:18–2:32 | Open, and proven | Site "for solvers" (ERC-7683 resolved order), then the README evidence table, CI badge | Any ERC-7683 solver can fill Float without writing Float code. All nine contracts are source-verified, with ninety-seven tests and an audit in the repo. |
+| 10 | 2:32–2:45 | Close | Site live numbers "85 orders, 2 s"; then logo on black, URL | Eighty-five live orders, two seconds each. Being a solver should not take a million dollars. With Float, a thousand is enough. |
+
+Word count ≈ 330 (about 2:30 of speech at a measured pace, leaving room to breathe between sections).
+
+## Sources for each claim
+
+0:10 [R1](REFERENCES.md#r1) · 0:30 [M2](REFERENCES.md#m2) · 0:42 [M4](REFERENCES.md#m4) [M13](REFERENCES.md#m13) · 0:56 [C8](REFERENCES.md#c8) ·
+1:12 [M4](REFERENCES.md#m4) · 1:40 [M2](REFERENCES.md#m2) · 2:00 [M3](REFERENCES.md#m3) · 2:18 [M11](REFERENCES.md#m11) [M12](REFERENCES.md#m12) [AUDIT](AUDIT.md) · 2:32 [M13](REFERENCES.md#m13)
