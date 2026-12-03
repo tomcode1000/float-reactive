@@ -28,6 +28,17 @@ next customer, and it never has to bridge its own inventory when flow runs both 
 
 > Live on testnet, solvers are repaid **2 seconds** (median) after their fill [[M4]](docs/REFERENCES.md#m4). Replaying 804 real Across orders with a $1,000 bankroll: **45 orders** under Across's 90-minute repayment, **743 orders (92% of all orders)** under Float [[M2]](docs/REFERENCES.md#m2). ([eval](docs/EVAL.md))
 
+## Who it's for, and how they run it
+
+Float is infrastructure: contracts plus an open solver bot. Nobody "uses Float" in an app; they build on it.
+
+| Who | What they get | How they run it |
+|---|---|---|
+| **Solvers** | Repaid about 2 s after each fill, on the chain they spent on, so a small bankroll goes far | `npm install`, then `node scripts/solver.js` ([steps](#4-run-a-solver)); any ERC-7683 solver can use `node scripts/solver-7683.js` ([docs/ERC7683.md](docs/ERC7683.md)) |
+| **Bridges, wallets, intent apps** | Fast, checked settlement without running an oracle or relayers | Send orders with `FloatSpoke.open(destChain, recipient, amountIn, amountOut, deadline, mode)`; addresses in [`deployments/testnet.json`](deployments/testnet.json) |
+| **Anyone checking it** | The whole system on your machine, no wallet or funds | `git clone --recurse-submodules https://github.com/tomcode1000/float-reactive && cd float-reactive && npm install && npm run demo`; `npm test` for the 97 tests |
+| **Visitors** | The race, a real loop step by step, every number linked | The website in [`web/`](web/) (`npm run site:serve`, then http://127.0.0.1:5188) |
+
 ## Contents
 
 - [For judges: every claim, with its evidence](#for-judges-every-claim-with-its-evidence)
