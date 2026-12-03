@@ -13,6 +13,8 @@
     ["flow.json", "capital.json", "finality.json", "latency-orders.json", "latency-orders-erc7683.json", "deployments.json", "tests.json", "coverage.json", "replay.json", "latency-orders-bench.json", "latency-summary-bench.json"].map(get)
   );
   const $ = (s, el = document) => el.querySelector(s);
+  // Deep links: #replay/3 opens step 3 of the real loop, #race/0.5 shows the race half way, #id scrolls there.
+  const deep = (location.hash || "").slice(1).split("/");
   const money = (x) => "$" + Math.round(x).toLocaleString("en-US");
   const pct = (x) => Math.round(x * 100) + "%";
 
@@ -147,7 +149,14 @@
   );
   reset();
   // Start the race the first time it scrolls into view, once.
-  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { run(); o.disconnect(); } }), { threshold: 0.35 }).observe($("#race"));
+  if (deep[0] === "race" && deep[1] !== undefined) {
+    const end = orders.length ? orders[orders.length - 1].t + 1 : 0;
+    const now = Math.max(0, Math.min(1, Number(deep[1]))) * end;
+    for (const L of lanes) { step(L, now); render(L, now); }
+    $("#clock").textContent = clock(now);
+  } else {
+    new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { run(); o.disconnect(); } }), { threshold: 0.35 }).observe($("#race"));
+  }
 
   // ---------------------------------------------------------------- the replay
   if (replay) {
@@ -180,8 +189,11 @@
     $("#replay-next").addEventListener("click", () => { stop(); show(cur + 1); });
     $("#replay-prev").addEventListener("click", () => { stop(); show(cur - 1); });
     document.querySelectorAll("#steps li").forEach((li) => li.addEventListener("click", (e) => { if (e.target.tagName !== "A") { stop(); show(Number(li.dataset.i)); } }));
-    show(0);
-    new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { play(); o.disconnect(); } }), { threshold: 0.4 }).observe($("#replay"));
+    if (deep[0] === "replay" && deep[1]) show(Number(deep[1]) - 1);
+    else {
+      show(0);
+      new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { play(); o.disconnect(); } }), { threshold: 0.4 }).observe($("#replay"));
+    }
   }
 
   // ---------------------------------------------------------------- how it works draws itself as you read
@@ -195,6 +207,12 @@
     }
   }), { rootMargin: "0px 0px -35% 0px" });
   document.querySelectorAll(".how-steps li").forEach((li) => howIo.observe(li));
+  if (deep[0] === "how" && deep[1]) {
+    for (let i = 1; i <= Number(deep[1]); i++) {
+      document.querySelector(`.how-svg .draw[data-step="${i}"]`).classList.add("on");
+      document.querySelector(`.how-steps li[data-step="${i}"]`).classList.add("on");
+    }
+  }
 
   // ---------------------------------------------------------------- live table
   if (live.length) {
@@ -222,5 +240,15 @@
       `Hub on Reactive Lasna ${a(`https://lasna.reactscan.net/address/${deployments.hub.address}`, deployments.hub.address.slice(0, 10) + "…")}, ` +
       `spokes on Base Sepolia ${a(`https://sepolia.basescan.org/address/${deployments.spokeBase.address}`, deployments.spokeBase.address.slice(0, 10) + "…")} and Unichain Sepolia ${a(`https://sepolia.uniscan.xyz/address/${deployments.spokeUnichain.address}`, deployments.spokeUnichain.address.slice(0, 10) + "…")}. ` +
       `Every row above links its transactions.`;
+  }
+  if (deep[0] && document.getElementById(deep[0])) {
+    document.querySelectorAll(".band").forEach((b) => b.classList.add("in"));
+    document.documentElement.style.scrollBehavior = "auto";
+    // ?shot: capture mode for the demo film. Show only the linked section, at the top, so a headless
+    // browser can photograph it without scrolling.
+    if (new URLSearchParams(location.search).has("shot")) {
+      document.querySelectorAll("main > .band").forEach((b) => { if (b.id !== deep[0]) b.hidden = true; });
+    }
+    document.getElementById(deep[0]).scrollIntoView({ behavior: "instant", block: "start" });
   }
 })();
