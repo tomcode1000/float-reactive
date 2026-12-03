@@ -78,4 +78,5 @@ if (problems.length) {
   console.error(`\n${problems.length} broken reference(s) out of ${links} links`);
   process.exit(1);
 }
+fs.writeFileSync(path.join(ROOT, "docs/assets/docs-check.json"), JSON.stringify({ links, docs: DOCS.length }) + "\n"); // read by the website
 console.log(`All ${links} links in ${DOCS.length} docs resolve; every citation has a source and every pinned code link lands on its function.`);
