@@ -28,7 +28,6 @@
   const chosen = live.length ? live.filter((r) => r.repaidOnChosenChain).length / live.length : null;
   if (median !== null) {
     $("#s-latency").textContent = median;
-    $("#s-latency-note").textContent = `median of ${live.length} live orders, ${worst} s at worst`;
     $("#n-median").textContent = `${median} s`;
     $("#n-p95").textContent = `${worst} s`;
     $("#n-p95").nextElementSibling.textContent = `slowest of ${live.length} live orders`;
@@ -39,12 +38,10 @@
     const k = capital.newcomer.find((b) => b.capitalUsd === 1000);
     const slow = k.results[0], fast = k.results[2];
     $("#s-served").textContent = Math.round(fast.shareOfOrders * 100);
-    $("#s-served-note").textContent = `${slow.orders} orders under a 90-minute repayment, ${fast.orders} with Float`;
   }
   if (finality) {
     const t = finality.totals;
     $("#s-loss").textContent = Math.round(t.float.userLossUsd);
-    $("#s-loss-note").textContent = `${t.reorgedFills + t.phantomDeposits} reorgs in ${t.runs} runs; a design without checks lost ${money(t.naive.userLossUsd)}`;
   }
   if (tests) $("#p-tests").textContent = tests.passing;
   if (coverage) $("#p-cov").textContent = Math.round(coverage.total.lines) + "%";

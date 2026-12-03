@@ -50,7 +50,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
   background: rgb(7 10 19 / 0.86); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; letter-spacing: -0.01em; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; text-decoration: none; letter-spacing: -0.01em; }
 .nav nav { display: flex; gap: 22px; }
 .nav nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
 .nav nav a:hover { color: var(--ink); }
@@ -98,22 +98,31 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .btn:disabled { opacity: 0.55; cursor: default; }
 
 /* ---- hero */
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .hero-copy { padding: 72px 32px 64px; border-right: 1px solid var(--line); }
-h1 { font-size: clamp(2.6rem, 6.6vw, 5.4rem); line-height: 0.96; letter-spacing: -0.05em; max-width: 13ch; }
+h1 { font-size: clamp(2.8rem, 6.4vw, 5.6rem); line-height: 0.96; letter-spacing: -0.05em; max-width: 11ch; }
 .spectrum {
   background-image: linear-gradient(90deg, var(--uni), var(--lasna), var(--base));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .cta { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
-.hero-stats { margin: 0; display: grid; grid-template-rows: repeat(3, 1fr); }
-.hero-stats > div { padding: 24px 28px; border-bottom: 1px solid var(--line); }
-.hero-stats > div:last-child { border-bottom: 0; }
+.hero-stats { margin: 48px 0 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; border-top: 1px solid var(--line); }
+.hero-stats > div { padding: 18px 40px 0 0; }
+.hero-stats > div + div { padding-left: 28px; border-left: 1px solid var(--line); }
 .hero-stats dt { font: 12px var(--mono); color: var(--faint); }
-.hero-stats dd { margin: 10px 0 0; font-size: clamp(2.2rem, 3.6vw, 3rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.hero-stats dd small { font-size: 0.5em; color: var(--faint); margin-left: 4px; letter-spacing: 0; }
-.hero-stats dd.note { font: 12px/1.45 var(--mono); color: var(--faint); letter-spacing: 0; margin-top: 8px; }
-
+.hero-stats dd { margin: 8px 0 0; font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.hero-stats dd small { font-size: 0.55em; color: var(--faint); margin-left: 3px; letter-spacing: 0; }
+.hero-art { margin: 0; position: relative; min-height: 520px; overflow: hidden; background: #0b0f17; }
+.hero-art img, .hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-art img { object-fit: cover; object-position: center; }
+#coin-arc { fill: none; stroke: none; }
+/* One stroke runs the arc, pink marker to blue, in about 1.4 s, then rests: the repayment coming home. */
+.hero-art .pulse { fill: none; stroke: #b9f6ff; stroke-width: 3.5; stroke-linecap: square; stroke-dasharray: 9 100; stroke-dashoffset: 9; animation: run 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.hero-art .arrive { fill: none; stroke: var(--base); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: arrive 3.2s ease-out infinite; }
+.hero-art text { font: 500 22px var(--mono); fill: var(--muted); opacity: 0; animation: label 3.2s ease-out infinite; }
+@keyframes run { 0% { stroke-dashoffset: 9; } 44% { stroke-dashoffset: -91; } 100% { stroke-dashoffset: -91; } }
+@keyframes arrive { 0%, 42% { opacity: 0; transform: scale(1); } 46% { opacity: 1; transform: scale(1); } 80% { opacity: 0; transform: scale(2.6); } 100% { opacity: 0; } }
+@keyframes label { 0%, 44% { opacity: 0; } 52%, 82% { opacity: 1; } 96%, 100% { opacity: 0; } }
 .scene { position: relative; height: clamp(320px, 46vh, 520px); border-top: 1px solid var(--line); overflow: hidden;
   background: radial-gradient(ellipse 60% 70% at 50% 48%, rgb(34 211 238 / 0.07), transparent 70%); }
 .scene canvas, .replay-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -199,6 +208,16 @@ h1 { font-size: clamp(2.6rem, 6.6vw, 5.4rem); line-height: 0.96; letter-spacing:
 .how-steps li.on b { color: var(--ink); }
 .how-steps li.on::before { color: var(--lasna); }
 
+/* ---- who it's for */
+.use-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.use { padding: 28px 32px 32px; min-width: 0; }
+.use + .use { border-left: 1px solid var(--line); }
+.use h3 { font-size: 18px; letter-spacing: -0.02em; }
+.use p { color: var(--muted); margin: 10px 0 0; }
+.use .cmd { font-size: 12.5px; overflow-x: auto; white-space: pre; }
+.small { font-size: 13px; }
+@media (max-width: 1040px) { .use-grid { grid-template-columns: 1fr; } .use + .use { border-left: 0; border-top: 1px solid var(--line); } }
+
 /* ---- live numbers */
 .numbers { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .num { padding: 26px 32px; }
@@ -251,8 +270,7 @@ td a { font: 12px var(--mono); margin-right: 12px; color: var(--muted); }
   .nav nav { justify-content: flex-end; }
   .hero-grid, .replay-grid, .how-grid, .fin-grid, .sol-grid { grid-template-columns: 1fr; }
   .hero-copy, .replay-steps, .how-svg { border-right: 0; border-bottom: 1px solid var(--line); }
-  .hero-stats { grid-template-columns: repeat(3, 1fr); grid-template-rows: none; }
-  .hero-stats > div { border-bottom: 0; } .hero-stats > div + div { border-left: 1px solid var(--line); }
+  .hero-art { min-height: 380px; }
   .fin-grid > div + div, .sol-grid > *:last-child { border-left: 0; border-top: 1px solid var(--line); }
   .replay-scene { height: 420px; }
   .numbers, .proof-grid { grid-template-columns: 1fr 1fr; }
@@ -265,9 +283,9 @@ td a { font: 12px var(--mono); margin-right: 12px; color: var(--muted); }
   .band-label, .section-head, .hero-copy, .lane, .replay-steps, .how-steps, .num, .proof, .fin-grid > div, .sol-grid > div, .resolved { padding-left: 16px; padding-right: 16px; }
   .footnote { padding-left: 16px; padding-right: 16px; }
   .hide-sm { display: none; }
-  .hero-stats { grid-template-columns: 1fr; }
-  .hero-stats > div + div { border-left: 0; border-top: 1px solid var(--line); }
-  .hero-stats > div { padding: 20px 16px; }
+  .hero-stats { grid-template-columns: repeat(3, 1fr); }
+  .hero-stats > div, .hero-stats > div + div { padding: 14px 8px 0 0; border-left: 0; }
+  .hero-stats dd { font-size: 1.5rem; }
   .lanes { grid-template-columns: 1fr; }
   .lane + .lane { border-left: 0; border-top: 1px solid var(--line); }
   .scene-caption { left: 16px; right: 16px; }
