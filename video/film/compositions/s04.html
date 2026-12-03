@@ -2,7 +2,11 @@
   <style>
 @font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
     #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
-    #s04-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s04-in { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s04-move { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s04-tag { position: absolute; right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 999px;
+      background: rgba(7,8,10,0.78); box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.4) 0 10px 30px; font-size: 28px; font-weight: 500; color: #ffffff; z-index: 50; }
+    #s04-tag i { width: 10px; height: 10px; border-radius: 99px; background: #5ed6e8; box-shadow: 0 0 12px #5ed6e8; }
     .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
     #s04-h { position: absolute; left: 200px; top: 150px; font-size: 52px; font-weight: 500; }
     #s04-sub { position: absolute; left: 200px; top: 226px; font-size: 28px; color: #8a8b8c; }
@@ -13,20 +17,24 @@
     #s04-foot { position: absolute; left: 200px; top: 760px; font-size: 40px; font-weight: 500; color: #ffffff; }
   </style>
   <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
-    <div id="s04-clip" class="clip" data-start="0" data-duration="13.3" data-layout-allow-overflow>
+    <div id="s04-clip" class="clip" data-start="0" data-duration="13.5" data-layout-allow-overflow>
       <div id="s04-in">
+        <div id="s04-move">
         <div id="s04-h">Who fills Across today</div>
         <div id="s04-sub" class="mono">share of dollar volume, 804 real orders, 2 December 2026</div>
         <div class="r" id="s04-r0" style="top:330px"><span class="l">Top solver</span><div><div class="b" id="s04-b0" style="width:46.6%; background:#63a1ff"></div></div><span class="v">47%</span></div>
         <div class="r" id="s04-r1" style="top:460px"><span class="l">Top three solvers</span><div><div class="b" id="s04-b1" style="width:86.1%; background:#5ed6e8"></div></div><span class="v">86%</span></div>
         <div class="r" id="s04-r2" style="top:590px"><span class="l">The other eleven</span><div><div class="b" id="s04-b2" style="width:13.9%; background:#8a8b8c"></div></div><span class="v">14%</span></div>
         <div id="s04-foot">Fewer competitors. Worse prices for everyone else.</div>
+        </div>
+        <div id="s04-tag"><i></i><span>The result</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s04-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s04-in", { opacity: 0, scale: 1.035 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#s04-tag", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 0.5);
     tl.fromTo("#s04-h", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.25, ease: "power1.out" }, 0.05);
     tl.fromTo("#s04-sub", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.25, ease: "power1.out" }, 0.15);
     tl.fromTo("#s04-r0", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.25, ease: "power1.out" }, 3.30);
@@ -36,7 +44,7 @@
     tl.fromTo("#s04-r2", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.25, ease: "power1.out" }, 7.30);
     tl.fromTo("#s04-b2", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.out" }, 7.60);
     tl.fromTo("#s04-foot", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.3, ease: "power1.out" }, 9.40);
-    tl.fromTo("#s04-in", { scale: 1 }, { scale: 1.015, duration: 13.25, ease: "none" }, 0);
+    tl.fromTo("#s04-move", { scale: 1 }, { scale: 1.03, duration: 13.45, ease: "none" }, 0);
     window.__timelines["s04"] = tl;
   </script>
 </template>

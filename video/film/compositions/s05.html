@@ -2,9 +2,20 @@
   <style>
 @font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
     #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
-    #s05-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s05-in { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s05-move { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s05-tag { position: absolute; right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 999px;
+      background: rgba(7,8,10,0.78); box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.4) 0 10px 30px; font-size: 28px; font-weight: 500; color: #ffffff; z-index: 50; }
+    #s05-tag i { width: 10px; height: 10px; border-radius: 99px; background: #5ed6e8; box-shadow: 0 0 12px #5ed6e8; }
     .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
-    #s05-stack { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s05-drift { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s05-stack { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .ring { position: absolute; border-radius: 16px; border: 3px solid var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent), 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }
+    .ring.below b { bottom: auto; top: calc(100% + 14px); }
+    .ring b { position: absolute; left: -3px; bottom: calc(100% + 14px); white-space: nowrap; padding: 10px 18px; border-radius: 10px; background: var(--c); color: #040506; font-size: 30px; font-weight: 700; }
+    .chip { position: absolute; left: 96px; bottom: 72px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 14px; background: rgba(7,8,10,0.86);
+      box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.45) 0 12px 30px; font-size: 30px; font-weight: 500; color: #fff; z-index: 40; }
+    .chip i { width: 12px; height: 12px; border-radius: 99px; background: var(--c); box-shadow: 0 0 12px var(--c); }
     #s05-f0 { position: absolute; inset: 0; }
     #s05-f0 img { width: 1920px; height: 1080px; display: block; }
     #s05x-c { position: absolute; left: 0; right: 0; top: 380px; text-align: center; }
@@ -14,22 +25,32 @@
     #s05x-foot { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; font-size: 30px; color: #9c9c9d; }
   </style>
   <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
-    <div id="s05-clip" class="clip" data-start="0" data-duration="15.0" data-layout-allow-overflow>
+    <div id="s05-clip" class="clip" data-start="0" data-duration="15.2" data-layout-allow-overflow>
       <div id="s05-in">
-        <div id="s05-stack">
+        <div id="s05-move">
+        <div id="s05-drift"><div id="s05-stack">
           <div id="s05-f0"><img src="assets/shots/s05-hero.png" alt=""></div>
-        </div>
+          <div id="s05-m0" class="ring" style="--c:#59d499; left:930px; top:830px; width:300px; height:180px"><b>2 s, live median</b></div>
+        </div></div>
         <div id="s05-card" style="position:absolute; inset:0; background:#040506">
         <div id="s05x-c"><img src="assets/logo.svg" alt=""><h1>Float</h1><p>Solvers, repaid in about 2 seconds, on the chain they choose.</p></div>
         <div id="s05x-foot" class="mono"></div>
         </div>
+        </div>
+        <div id="s05-tag"><i></i><span>What we built</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s05-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
-    tl.fromTo("#s05-stack", { scale: 1 }, { scale: 1.025, duration: 14.95, ease: "none" }, 0);
+    tl.fromTo("#s05-in", { opacity: 0, scale: 1.035 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#s05-tag", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 0.5);
+    tl.fromTo("#s05-drift", { scale: 1 }, { scale: 1.01, duration: 15.15, ease: "none" }, 0);
+    tl.fromTo("#s05-m0", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 3.40);
+    tl.to("#s05-m0", { opacity: 0, duration: 0.3 }, 5.40);
+    tl.to("#s05-stack", { x: -480.0, y: -260.0, scale: 1.25, duration: 1.2, ease: "power2.inOut" }, 1.40);
+    tl.to("#s05-stack", { x: -768.0, y: -20.0, scale: 1.4, duration: 1.2, ease: "power2.inOut" }, 5.60);
+    tl.to("#s05-stack", { x: 0.0, y: 0.0, scale: 1, duration: 0.8, ease: "power2.inOut" }, 8.20);
     tl.fromTo("#s05-card", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 9.0);
     tl.fromTo("#s05x-c", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.4, ease: "power1.out" }, 9.30);
     tl.fromTo("#s05x-foot", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.4, ease: "power1.out" }, 10.10);

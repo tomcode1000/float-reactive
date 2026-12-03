@@ -2,7 +2,11 @@
   <style>
 @font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
     #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
-    #s02-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s02-in { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s02-move { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s02-tag { position: absolute; right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 999px;
+      background: rgba(7,8,10,0.78); box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.4) 0 10px 30px; font-size: 28px; font-weight: 500; color: #ffffff; z-index: 50; }
+    #s02-tag i { width: 10px; height: 10px; border-radius: 99px; background: #5ed6e8; box-shadow: 0 0 12px #5ed6e8; }
     .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
     #s02-grid { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 20%, rgba(4,63,150,0.38), rgba(6,18,37,0.12) 60%, transparent 85%); opacity: 0.6; }
     .col { position: absolute; top: 150px; width: 760px; height: 780px; border-radius: 24px; background: #07080a; box-shadow: rgba(255,255,255,0.05) 0 1px 0 0 inset, rgba(255,255,255,0.09) 0 0 0 1px, rgba(0,0,0,0.2) 0 -1px 0 0 inset; }
@@ -14,8 +18,9 @@
     #s02-lock { position: absolute; left: 36px; top: 360px; font-size: 28px; color: #f5b85a; }
   </style>
   <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
-    <div id="s02-clip" class="clip" data-start="0" data-duration="11.8" data-layout-allow-overflow>
+    <div id="s02-clip" class="clip" data-start="0" data-duration="12.0" data-layout-allow-overflow>
       <div id="s02-in">
+        <div id="s02-move">
         <div id="s02-grid"></div>
         <div class="col" id="s02-base" style="left:160px"><h3><i class="sq" style="background:#63a1ff"></i>Base</h3>
           <div class="box" style="top:120px"><div class="t">Maya, 2,000 USDC</div><div class="s">her money, still on Base</div></div>
@@ -25,12 +30,15 @@
           <div class="box" id="s02-solver" style="top:120px"><div class="t">Solver, a trading firm</div><div class="s">pays 2,000 USDC from its own balance</div></div>
           <div class="box" id="s02-supplier" style="top:420px"><div class="t">Maya's supplier</div><div class="s">receives 2,000 USDC</div></div>
         </div>
+        </div>
+        <div id="s02-tag"><i></i><span>Who really paid</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s02-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
+    tl.fromTo("#s02-in", { opacity: 0, scale: 1.035 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#s02-tag", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 0.5);
     tl.fromTo("#s02-base", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.3, ease: "power1.out" }, 0.05);
     tl.fromTo("#s02-uni", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.3, ease: "power1.out" }, 2.40);
     tl.fromTo("#s02-solver", { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.25, ease: "power1.out" }, 2.60);
@@ -38,7 +46,7 @@
     tl.set("#s02-lock", { opacity: 0 }, 0);
     tl.to("#s02-supplier", { opacity: 1, duration: 0.3 }, 4.6);
     tl.to("#s02-lock", { opacity: 1, duration: 0.3 }, 7.4);
-    tl.fromTo("#s02-in", { scale: 1 }, { scale: 1.015, duration: 11.75, ease: "none" }, 0);
+    tl.fromTo("#s02-move", { scale: 1 }, { scale: 1.03, duration: 11.95, ease: "none" }, 0);
     window.__timelines["s02"] = tl;
   </script>
 </template>

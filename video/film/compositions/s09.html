@@ -2,26 +2,49 @@
   <style>
 @font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
     #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
-    #s09-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s09-in { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s09-move { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s09-tag { position: absolute; right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 999px;
+      background: rgba(7,8,10,0.78); box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.4) 0 10px 30px; font-size: 28px; font-weight: 500; color: #ffffff; z-index: 50; }
+    #s09-tag i { width: 10px; height: 10px; border-radius: 99px; background: #5ed6e8; box-shadow: 0 0 12px #5ed6e8; }
     .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
-    #s09-stack { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s09-drift { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s09-stack { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .ring { position: absolute; border-radius: 16px; border: 3px solid var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent), 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }
+    .ring.below b { bottom: auto; top: calc(100% + 14px); }
+    .ring b { position: absolute; left: -3px; bottom: calc(100% + 14px); white-space: nowrap; padding: 10px 18px; border-radius: 10px; background: var(--c); color: #040506; font-size: 30px; font-weight: 700; }
+    .chip { position: absolute; left: 96px; bottom: 72px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 14px; background: rgba(7,8,10,0.86);
+      box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.45) 0 12px 30px; font-size: 30px; font-weight: 500; color: #fff; z-index: 40; }
+    .chip i { width: 12px; height: 12px; border-radius: 99px; background: var(--c); box-shadow: 0 0 12px var(--c); }
     #s09-f0 { position: absolute; inset: 0; }
     #s09-f0 img { width: 1920px; height: 1080px; display: block; }
 
   </style>
   <div id="root" data-composition-id="s09" data-width="1920" data-height="1080">
-    <div id="s09-clip" class="clip" data-start="0" data-duration="16.6" data-layout-allow-overflow>
+    <div id="s09-clip" class="clip" data-start="0" data-duration="16.8" data-layout-allow-overflow>
       <div id="s09-in">
-        <div id="s09-stack">
+        <div id="s09-move">
+        <div id="s09-drift"><div id="s09-stack">
           <div id="s09-f0"><img src="assets/shots/s09-final.png" alt=""></div>
+          <div id="s09-m0" class="ring" style="--c:#f5b85a; left:995px; top:296px; width:760px; height:60px"><b>No checks: $7,191 lost</b></div>
+          <div id="s09-m1" class="ring" style="--c:#59d499; left:995px; top:232px; width:760px; height:60px"><b>Float: $0 lost, 175 reorgs</b></div>
+        </div></div>
         </div>
+        <div id="s09-tag"><i></i><span>Is it safe</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s09-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
-    tl.fromTo("#s09-stack", { scale: 1 }, { scale: 1.03, duration: 16.55, ease: "none" }, 0);
+    tl.fromTo("#s09-in", { opacity: 0, scale: 1.035 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#s09-tag", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 0.5);
+    tl.fromTo("#s09-drift", { scale: 1 }, { scale: 1.006, duration: 16.75, ease: "none" }, 0);
+    tl.fromTo("#s09-m0", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 10.90);
+    tl.to("#s09-m0", { opacity: 0, duration: 0.3 }, 12.60);
+    tl.fromTo("#s09-m1", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 12.80);
+    tl.set("#s09-m1", { opacity: 1 }, 16.75);
+    tl.to("#s09-stack", { x: 0.0, y: -81.0, scale: 1.35, duration: 1.2, ease: "power2.inOut" }, 2.60);
+    tl.to("#s09-stack", { x: -1152.0, y: 0.0, scale: 1.6, duration: 1.2, ease: "power2.inOut" }, 10.60);
 
     window.__timelines["s09"] = tl;
   </script>

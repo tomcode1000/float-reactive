@@ -2,9 +2,20 @@
   <style>
 @font-face { font-family: 'Geist Mono'; src: url('assets/fonts/GeistMono.woff2') format('woff2'); font-weight: 400 500; }
     #root { position: absolute; inset: 0; overflow: hidden; background: #040506; font-family: Inter, sans-serif; color: #ffffff; }
-    #s08-in { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s08-in { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s08-move { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s08-tag { position: absolute; right: 96px; top: 64px; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 999px;
+      background: rgba(7,8,10,0.78); box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.4) 0 10px 30px; font-size: 28px; font-weight: 500; color: #ffffff; z-index: 50; }
+    #s08-tag i { width: 10px; height: 10px; border-radius: 99px; background: #5ed6e8; box-shadow: 0 0 12px #5ed6e8; }
     .mono { font-family: 'Geist Mono', 'IBM Plex Mono', monospace; }
-    #s08-stack { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #s08-drift { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s08-stack { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .ring { position: absolute; border-radius: 16px; border: 3px solid var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent), 0 0 40px color-mix(in srgb, var(--c) 45%, transparent); }
+    .ring.below b { bottom: auto; top: calc(100% + 14px); }
+    .ring b { position: absolute; left: -3px; bottom: calc(100% + 14px); white-space: nowrap; padding: 10px 18px; border-radius: 10px; background: var(--c); color: #040506; font-size: 30px; font-weight: 700; }
+    .chip { position: absolute; left: 96px; bottom: 72px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 14px; background: rgba(7,8,10,0.86);
+      box-shadow: rgba(255,255,255,0.12) 0 0 0 1px inset, rgba(0,0,0,0.45) 0 12px 30px; font-size: 30px; font-weight: 500; color: #fff; z-index: 40; }
+    .chip i { width: 12px; height: 12px; border-radius: 99px; background: var(--c); box-shadow: 0 0 12px var(--c); }
     #s08-f0 { position: absolute; inset: 0; }
     #s08-f0 img { width: 1920px; height: 1080px; display: block; }
     #s08-f1 { position: absolute; inset: 0; }
@@ -14,22 +25,33 @@
 
   </style>
   <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
-    <div id="s08-clip" class="clip" data-start="0" data-duration="15.0" data-layout-allow-overflow>
+    <div id="s08-clip" class="clip" data-start="0" data-duration="15.2" data-layout-allow-overflow>
       <div id="s08-in">
-        <div id="s08-stack">
+        <div id="s08-move">
+        <div id="s08-drift"><div id="s08-stack">
           <div id="s08-f0"><img src="assets/shots/s08-race1.png" alt=""></div>
           <div id="s08-f1"><img src="assets/shots/s08-race2.png" alt=""></div>
           <div id="s08-f2"><img src="assets/shots/s08-race3.png" alt=""></div>
+          <div id="s08-m0" class="ring below" style="--c:#f5b85a; left:130px; top:520px; width:220px; height:150px"><b>45 orders</b></div>
+          <div id="s08-m1" class="ring below" style="--c:#5ed6e8; left:985px; top:520px; width:330px; height:150px"><b>743 orders</b></div>
+        </div></div>
         </div>
+        <div id="s08-tag"><i></i><span>What it changes</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s08-in", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "sine.inOut" }, 0);
-    tl.fromTo("#s08-stack", { scale: 1 }, { scale: 1.012, duration: 14.95, ease: "none" }, 0);
-    tl.fromTo("#s08-f1", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 5.20);
-    tl.fromTo("#s08-f2", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.inOut" }, 9.80);
+    tl.fromTo("#s08-in", { opacity: 0, scale: 1.035 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#s08-tag", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 0.5);
+    tl.fromTo("#s08-drift", { scale: 1 }, { scale: 1.012, duration: 15.15, ease: "none" }, 0);
+    tl.fromTo("#s08-f1", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "sine.inOut" }, 5.20);
+    tl.fromTo("#s08-f2", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "sine.inOut" }, 9.80);
+    tl.fromTo("#s08-m0", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 10.20);
+    tl.set("#s08-m0", { opacity: 1 }, 15.15);
+    tl.fromTo("#s08-m1", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 11.80);
+    tl.set("#s08-m1", { opacity: 1 }, 15.15);
+    tl.to("#s08-stack", { x: -75.0, y: -162.0, scale: 1.15, duration: 1.2, ease: "power2.inOut" }, 1.00);
 
     window.__timelines["s08"] = tl;
   </script>
