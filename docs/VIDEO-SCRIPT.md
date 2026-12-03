@@ -7,7 +7,7 @@ compete; Float repays them in about 2 seconds, so $1,000 is enough.
 
 **Picture rules (no template look):** straight cuts on narration beats; at most one slow drift per shot (≤2% scale or
 ≤40 px pan over the whole shot, linear); no punch-in zooms, no whip pans, no whooshes or risers, no animated
-captions popping in. Text on screen is the site's own type (Geist), left-aligned, appears with a 250 ms fade, never
+captions popping in. Text on screen is the site's own type (Inter, Geist Mono for numbers), left-aligned, appears with a 250 ms fade, never
 bounces. Real screens only: the Float site, block explorers, GitHub. Every number shown is from the repo
 ([REFERENCES.md](REFERENCES.md)).
 
