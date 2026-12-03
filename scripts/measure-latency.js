@@ -20,6 +20,10 @@ const { CHAINS, ROOT, provider, contract, loadDeployments } = require("./lib/cha
 
 const tagIdx = process.argv.indexOf("--tag");
 const TAG = tagIdx > 0 ? process.argv[tagIdx + 1] : null;
+// --since-minutes N: scan only the last N minutes of blocks instead of everything since deployment.
+const sinceIdx = process.argv.indexOf("--since-minutes");
+const SINCE_MIN = sinceIdx > 0 ? Number(process.argv[sinceIdx + 1]) : null;
+const BLOCKS_PER_MIN = { base: 300, unichain: 60, lasna: 60 };
 
 async function logs(c, filter, fromBlock, step) {
   const head = await c.runner.provider.getBlockNumber();
@@ -52,16 +56,18 @@ async function main() {
   console.log("Reading events...");
   const opened = {}, filled = {}, paid = {};
   for (const k of ["base", "unichain"]) {
-    const from = d[k === "base" ? "spokeBase" : "spokeUnichain"].block;
+    let from = d[k === "base" ? "spokeBase" : "spokeUnichain"].block;
+    if (SINCE_MIN) from = Math.max(from, (await P[k].getBlockNumber()) - SINCE_MIN * BLOCKS_PER_MIN[k]);
     const step = CHAINS[k].logRange;
     for (const e of await logs(spokes[k], spokes[k].filters.Opened(), from, step)) opened[e.args.orderId] = { k, e };
     for (const e of await logs(spokes[k], spokes[k].filters.Filled(), from, step)) filled[e.args.orderId] = { k, e };
     for (const e of await logs(spokes[k], spokes[k].filters.Paid(), from, step)) paid[e.args.payoutId] = { k, e };
   }
   const hubFilled = {};
-  for (const e of await logs(hub, hub.filters.OrderFilled(), d.hub.block, CHAINS.lasna.logRange)) hubFilled[e.args.orderId] = e;
+  const hubFrom = SINCE_MIN ? Math.max(d.hub.block, (await P.lasna.getBlockNumber()) - SINCE_MIN * BLOCKS_PER_MIN.lasna) : d.hub.block;
+  for (const e of await logs(hub, hub.filters.OrderFilled(), hubFrom, CHAINS.lasna.logRange)) hubFilled[e.args.orderId] = e;
   const payoutsByOrder = {};
-  for (const e of await logs(hub, hub.filters.PayoutSent(), d.hub.block, CHAINS.lasna.logRange)) {
+  for (const e of await logs(hub, hub.filters.PayoutSent(), hubFrom, CHAINS.lasna.logRange)) {
     if (e.args.reason !== 0n) continue; // solver repayments only
     (payoutsByOrder[e.args.orderId] ||= []).push(e);
   }
