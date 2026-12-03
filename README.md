@@ -73,6 +73,8 @@ Float is infrastructure: contracts plus an open solver bot. Nobody "uses Float" 
 
 | All 9 deployed contracts are source-verified on Sourcify with an **exact match** (deployed bytecode = this repo's source) | [verification record](docs/runs/verification-2026-12-03.json), e.g. [FloatHub on Sourcify](https://repo.sourcify.dev/5318007/0x0a28c3be81550177BE5e9cE5Bcbd57727755165c) [[M12]](docs/REFERENCES.md#m12) |
 
+| Security review: Slither finds **0 high-severity issues** (60 results, every one triaged), plus a manual review of every money path and the trust assumptions stated plainly; Slither runs in CI | [docs/AUDIT.md](docs/AUDIT.md), [raw report](docs/runs/slither-2026-12-03.json) |
+
 Sources for every outside fact: [docs/REFERENCES.md](docs/REFERENCES.md).
 
 ## The hackathon's requirements, one by one

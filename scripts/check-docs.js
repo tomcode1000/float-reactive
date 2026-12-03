@@ -11,7 +11,7 @@ const path = require("path");
 const { execSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
-const DOCS = ["README.md", "docs/EVAL.md", "docs/REFERENCES.md", "docs/TESTS.md", "docs/VIDEO-SCRIPT.md", "docs/ERC7683.md"];
+const DOCS = ["README.md", "docs/EVAL.md", "docs/REFERENCES.md", "docs/TESTS.md", "docs/VIDEO-SCRIPT.md", "docs/ERC7683.md", "docs/AUDIT.md"];
 const REPO = "https://github.com/tomcode1000/float-reactive/";
 const problems = [];
 
